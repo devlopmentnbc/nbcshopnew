@@ -244,6 +244,7 @@
             <a data-nav="add-product" href="{{ route('admin.products.create') }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Add New Product</a>
             <a data-nav="best-sellers" href="{{ route('admin.featured.best-sellers') }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Best Sellers</a>
             <a data-nav="new-arrivals" href="{{ route('admin.featured.new-arrivals') }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">New Arrivals</a>
+            <a data-nav="on-sale" href="{{ route('admin.featured.on-sale') }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">On Sale</a>
           </div>
         </div>
       </div>
@@ -261,6 +262,7 @@
           <div class="mt-0.5 space-y-0.5 pl-9 text-[13px]">
             <a data-nav="featured-best-sellers" href="{{ route('admin.featured.best-sellers') }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Best Sellers (Max 6)</a>
             <a data-nav="featured-new-arrivals" href="{{ route('admin.featured.new-arrivals') }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">New Arrivals (Max 6)</a>
+            <a data-nav="featured-on-sale" href="{{ route('admin.featured.on-sale') }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">On Sale (Max 4)</a>
           </div>
         </div>
       </div>
@@ -348,6 +350,23 @@
           <div class="mt-0.5 space-y-0.5 pl-9 text-[13px]">
             <a data-nav="promotions" href="{{ route('admin.promotions.index') }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Promotion List</a>
             <a data-nav="add-promotion" href="{{ route('admin.promotions.create') }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Add New Promotion</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reviews -->
+    <div data-nav-group="" data-open="{{ request()->routeIs('admin.reviews.*') ? 'true' : 'false' }}">
+      <button type="button" data-nav-trigger="" title="Reviews" class="sidebar-link flex w-full items-center gap-3 rounded-base px-2 py-2 text-[14px] text-ink-700 transition-colors hover:bg-surface-muted" aria-expanded="{{ request()->routeIs('admin.reviews.*') ? 'true' : 'false' }}">
+        <i data-lucide="star" class="h-[18px] w-[18px] shrink-0 text-ink-500"></i>
+        <span class="nav-text flex-1 text-left">Reviews</span>
+        <i data-lucide="chevron-right" data-nav-chevron="" class="nav-text h-4 w-4 shrink-0 text-ink-400 transition-transform duration-300"></i>
+      </button>
+      <div data-nav-submenu="" class="nav-text grid {{ request()->routeIs('admin.reviews.*') ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]' }} transition-all duration-300 ease-in-out">
+        <div class="overflow-hidden">
+          <div class="mt-0.5 space-y-0.5 pl-9 text-[13px]">
+            <a data-nav="reviews" href="{{ route('admin.reviews.index') }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Review List</a>
+            <a data-nav="add-review" href="{{ route('admin.reviews.create') }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Add Manual Review</a>
           </div>
         </div>
       </div>
@@ -460,17 +479,8 @@
       <span class="nav-text flex-1">Tax</span>
     </a>
 
-    <!-- Product Review -->
-    <a data-nav="product-reviews" href="product-reviews.html" title="Product Reviews" class="sidebar-link flex items-center gap-3 rounded-base px-2 py-2 text-[14px] text-ink-700 transition-colors hover:bg-surface-muted">
-      <i data-lucide="star" class="h-[18px] w-[18px] shrink-0 text-ink-500"></i>
-      <span class="nav-text flex-1">Product Reviews</span>
-    </a>
-
     <!-- Support Ticket -->
-    <a data-nav="support-tickets" href="support-tickets.html" title="Support Tickets" class="sidebar-link flex items-center gap-3 rounded-base px-2 py-2 text-[14px] text-ink-700 transition-colors hover:bg-surface-muted">
-      <i data-lucide="life-buoy" class="h-[18px] w-[18px] shrink-0 text-ink-500"></i>
-      <span class="nav-text flex-1">Support Tickets</span>
-    </a>
+  
 
     <!-- Settings -->
     <div data-nav-group="" data-open="{{ request()->routeIs('admin.settings.*') ? 'true' : 'true' }}">
@@ -482,7 +492,12 @@
       <div data-nav-submenu="" class="nav-text grid grid-rows-[1fr] transition-all duration-300 ease-in-out">
         <div class="overflow-hidden">
           <div class="mt-0.5 space-y-0.5 pl-9 text-[13px]">
-            <a data-nav="shipping-settings" href="{{ route('admin.settings.shipping.index') }}" class="block rounded-base px-2 py-2 {{ request()->routeIs('admin.settings.shipping.*') ? 'font-bold text-brand-600 bg-brand-50' : 'text-ink-500 hover:bg-surface-muted hover:text-ink-900' }} transition-colors">🚚 Shipping & Payment Limits</a>
+            <a data-nav="shipping-settings" href="{{ route('admin.settings.shipping.index') }}" class="block rounded-base px-2 py-2 {{ request()->routeIs('admin.settings.shipping.*') ? 'font-bold text-brand-600 bg-brand-50' : 'text-ink-500 hover:bg-surface-muted hover:text-ink-900' }} transition-colors">Shipping & Payment Limits</a>
+            <a data-nav="home-story-settings" href="{{ route('admin.settings.home-story.index') }}" class="block rounded-base px-2 py-2 {{ request()->routeIs('admin.settings.home-story.*') ? 'font-bold text-brand-600 bg-brand-50' : 'text-ink-500 hover:bg-surface-muted hover:text-ink-900' }} transition-colors">Home Story Sections</a>
+            <a data-nav="home-brands-settings" href="{{ route('admin.settings.home-brands.index') }}" class="block rounded-base px-2 py-2 {{ request()->routeIs('admin.settings.home-brands.*') ? 'font-bold text-brand-600 bg-brand-50' : 'text-ink-500 hover:bg-surface-muted hover:text-ink-900' }} transition-colors">Brands Section Background</a>
+            <a data-nav="top-banner-settings" href="{{ route('admin.settings.top-banner.index') }}" class="block rounded-base px-2 py-2 {{ request()->routeIs('admin.settings.top-banner.*') ? 'font-bold text-brand-600 bg-brand-50' : 'text-ink-500 hover:bg-surface-muted hover:text-ink-900' }} transition-colors">Top Banner</a>
+            <a data-nav="product-benefits-settings" href="{{ route('admin.settings.product-benefits.index') }}" class="block rounded-base px-2 py-2 {{ request()->routeIs('admin.settings.product-benefits.*') ? 'font-bold text-brand-600 bg-brand-50' : 'text-ink-500 hover:bg-surface-muted hover:text-ink-900' }} transition-colors">Product Benefits</a>
+            <a data-nav="home-popup-settings" href="{{ route('admin.settings.home-popup.index') }}" class="block rounded-base px-2 py-2 {{ request()->routeIs('admin.settings.home-popup.*') ? 'font-bold text-brand-600 bg-brand-50' : 'text-ink-500 hover:bg-surface-muted hover:text-ink-900' }} transition-colors">Home Popup</a>
           </div>
         </div>
       </div>
@@ -495,10 +510,7 @@
     </a>
 
     <!-- List Page -->
-    <a data-nav="list-page" href="list-page.html" title="List Page" class="sidebar-link flex items-center gap-3 rounded-base px-2 py-2 text-[14px] text-ink-700 transition-colors hover:bg-surface-muted">
-      <i data-lucide="list" class="h-[18px] w-[18px] shrink-0 text-ink-500"></i>
-      <span class="nav-text flex-1">List Page</span>
-    </a>
+
   </nav>
 
   <!-- User profile -->

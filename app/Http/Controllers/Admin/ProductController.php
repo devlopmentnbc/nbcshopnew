@@ -24,7 +24,7 @@ class ProductController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Product::with(['brand', 'category', 'subCategory', 'attributeValues.attribute', 'images']);
+        $query = Product::with(['brand', 'category', 'subCategory', 'additionalCategories.category', 'additionalCategories.subCategory', 'attributeValues.attribute', 'images']);
 
         if ($request->filled('search')) {
             $search = $request->input('search');
@@ -33,7 +33,7 @@ class ProductController extends Controller
         }
 
         if ($request->filled('category_id')) {
-            $query->where('category_id', $request->input('category_id'));
+            $query->inCategory($request->input('category_id'));
         }
 
         if ($request->filled('brand_id')) {
@@ -77,11 +77,17 @@ class ProductController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'slug' => 'nullable|string|max:255|unique:products,slug',
+            'meta_title' => 'nullable|string|max:70',
+            'meta_description' => 'nullable|string|max:160',
+            'h1_heading' => 'nullable|string|max:120',
             'usd_offer_price' => 'nullable|numeric|min:0',
             'weight_grams' => 'nullable|numeric|min:0',
             'brand_id' => 'nullable|exists:brands,id',
             'category_id' => 'required|exists:categories,id',
             'sub_category_id' => 'nullable|exists:sub_categories,id',
+            'extra_categories' => 'nullable|array',
+            'extra_categories.*.category_id' => 'nullable|exists:categories,id',
+            'extra_categories.*.sub_category_id' => 'nullable|exists:sub_categories,id',
             'short_description' => 'nullable|string',
             'description' => 'nullable|string',
             'how_to_use' => 'nullable|string',
@@ -89,6 +95,11 @@ class ProductController extends Controller
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp,svg|max:5120',
             'gallery_images' => 'nullable|array',
             'gallery_images.*' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp,svg|max:5120',
+            'image_alt' => 'nullable|string|max:150',
+            'gallery_alt' => 'nullable|array',
+            'gallery_alt.*' => 'nullable|string|max:150',
+            'new_gallery_alt' => 'nullable|array',
+            'new_gallery_alt.*' => 'nullable|string|max:150',
             'status' => 'nullable|boolean',
             'variants' => 'nullable|array',
         ]);
@@ -108,7 +119,7 @@ class ProductController extends Controller
             $imagePath = 'uploads/products/' . $filename;
         }
 
-        $slug = $request->filled('slug') ? Str::slug($request->slug) : Str::slug($request->name);
+        $slug = $this->uniqueSlug($request->filled('slug') ? $request->slug : $request->name);
 
         $product = Product::create([
             'brand_id' => $request->brand_id,
@@ -116,6 +127,9 @@ class ProductController extends Controller
             'sub_category_id' => $request->sub_category_id,
             'name' => $request->name,
             'slug' => $slug,
+            'meta_title' => $request->filled('meta_title') ? trim($request->input('meta_title')) : null,
+            'meta_description' => $request->filled('meta_description') ? trim(preg_replace('/\s+/', ' ', $request->input('meta_description'))) : null,
+            'h1_heading' => $request->filled('h1_heading') ? trim($request->input('h1_heading')) : null,
             'sku' => Product::generateSku(),
             'usd_offer_price' => $request->usd_offer_price ?: null,
             'weight_grams' => $request->filled('weight_grams') ? (int) $request->weight_grams : 500,
@@ -124,6 +138,7 @@ class ProductController extends Controller
             'how_to_use' => $request->how_to_use,
             'ingredients' => $request->ingredients,
             'image' => $imagePath,
+            'image_alt' => $request->filled('image_alt') ? trim($request->input('image_alt')) : null,
             'status' => $request->has('status') ? (bool) $request->status : true,
         ]);
 
@@ -140,6 +155,7 @@ class ProductController extends Controller
                     $product->images()->create([
                         'image_path' => 'uploads/products/gallery/' . $gFilename,
                         'sort_order' => $index,
+                        'alt_text' => $this->cleanAlt($request->input("new_gallery_alt.$index")),
                     ]);
                 }
             }
@@ -147,6 +163,7 @@ class ProductController extends Controller
 
         $syncData = $this->processVariantsData($request, $product);
         $product->attributeValues()->sync($syncData);
+        $this->syncAdditionalCategories($request, $product);
 
         return redirect()->route('admin.products.index')->with('success', 'Product created successfully with gallery images and pricing.');
     }
@@ -156,7 +173,7 @@ class ProductController extends Controller
      */
     public function edit(Product $product)
     {
-        $product->load(['attributeValues', 'images']);
+        $product->load(['attributeValues', 'images', 'additionalCategories']);
         $brands = Brand::where('status', true)->orderBy('name')->get();
         $categories = Category::where('status', true)->orderBy('name')->get();
         $subCategories = SubCategory::where('status', true)->orderBy('name')->get();
@@ -189,11 +206,17 @@ class ProductController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'slug' => 'nullable|string|max:255|unique:products,slug,' . $product->id,
+            'meta_title' => 'nullable|string|max:70',
+            'meta_description' => 'nullable|string|max:160',
+            'h1_heading' => 'nullable|string|max:120',
             'usd_offer_price' => 'nullable|numeric|min:0',
             'weight_grams' => 'nullable|numeric|min:0',
             'brand_id' => 'nullable|exists:brands,id',
             'category_id' => 'required|exists:categories,id',
             'sub_category_id' => 'nullable|exists:sub_categories,id',
+            'extra_categories' => 'nullable|array',
+            'extra_categories.*.category_id' => 'nullable|exists:categories,id',
+            'extra_categories.*.sub_category_id' => 'nullable|exists:sub_categories,id',
             'short_description' => 'nullable|string',
             'description' => 'nullable|string',
             'how_to_use' => 'nullable|string',
@@ -201,6 +224,11 @@ class ProductController extends Controller
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp,svg|max:5120',
             'gallery_images' => 'nullable|array',
             'gallery_images.*' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp,svg|max:5120',
+            'image_alt' => 'nullable|string|max:150',
+            'gallery_alt' => 'nullable|array',
+            'gallery_alt.*' => 'nullable|string|max:150',
+            'new_gallery_alt' => 'nullable|array',
+            'new_gallery_alt.*' => 'nullable|string|max:150',
             'status' => 'nullable|boolean',
             'variants' => 'nullable|array',
         ]);
@@ -224,7 +252,7 @@ class ProductController extends Controller
             $imagePath = 'uploads/products/' . $filename;
         }
 
-        $slug = $request->filled('slug') ? Str::slug($request->slug) : Str::slug($request->name);
+        $slug = $this->uniqueSlug($request->filled('slug') ? $request->slug : $request->name, $product->id);
 
         $product->update([
             'brand_id' => $request->brand_id,
@@ -232,6 +260,9 @@ class ProductController extends Controller
             'sub_category_id' => $request->sub_category_id,
             'name' => $request->name,
             'slug' => $slug,
+            'meta_title' => $request->filled('meta_title') ? trim($request->input('meta_title')) : null,
+            'meta_description' => $request->filled('meta_description') ? trim(preg_replace('/\s+/', ' ', $request->input('meta_description'))) : null,
+            'h1_heading' => $request->filled('h1_heading') ? trim($request->input('h1_heading')) : null,
             'usd_offer_price' => $request->usd_offer_price ?: null,
             'weight_grams' => $request->filled('weight_grams') ? (int) $request->weight_grams : ($product->weight_grams ?: 500),
             'short_description' => $request->short_description,
@@ -239,8 +270,14 @@ class ProductController extends Controller
             'how_to_use' => $request->how_to_use,
             'ingredients' => $request->ingredients,
             'image' => $imagePath,
+            'image_alt' => $request->filled('image_alt') ? trim($request->input('image_alt')) : null,
             'status' => $request->has('status') ? (bool) $request->status : false,
         ]);
+
+        // Alt text of existing gallery images (only this product's images)
+        foreach ((array) $request->input('gallery_alt', []) as $imageId => $alt) {
+            $product->images()->whereKey((int) $imageId)->update(['alt_text' => $this->cleanAlt($alt)]);
+        }
 
         // Upload New Gallery Images
         if ($request->hasFile('gallery_images')) {
@@ -256,6 +293,7 @@ class ProductController extends Controller
                     $product->images()->create([
                         'image_path' => 'uploads/products/gallery/' . $gFilename,
                         'sort_order' => $existingCount + $index,
+                        'alt_text' => $this->cleanAlt($request->input("new_gallery_alt.$index")),
                     ]);
                 }
             }
@@ -263,8 +301,41 @@ class ProductController extends Controller
 
         $syncData = $this->processVariantsData($request, $product);
         $product->attributeValues()->sync($syncData);
+        $this->syncAdditionalCategories($request, $product);
 
         return redirect()->route('admin.products.index')->with('success', 'Product updated successfully.');
+    }
+
+    /**
+     * Replace the product's additional category placements with the submitted rows.
+     * Rows without a category, duplicates, and the main category placement are skipped.
+     */
+    private function syncAdditionalCategories(Request $request, Product $product): void
+    {
+        $subCategoryParents = SubCategory::pluck('category_id', 'id');
+        $mainKey = $product->category_id.'-'.($product->sub_category_id ?? '');
+
+        $rows = collect($request->input('extra_categories', []))
+            ->filter(fn ($row) => ! empty($row['category_id']))
+            ->map(function ($row) use ($subCategoryParents) {
+                $subCategoryId = $row['sub_category_id'] ?? null;
+
+                // Ignore a sub-category that doesn't belong to the chosen category.
+                if ($subCategoryId && (int) ($subCategoryParents[$subCategoryId] ?? 0) !== (int) $row['category_id']) {
+                    $subCategoryId = null;
+                }
+
+                return [
+                    'category_id' => (int) $row['category_id'],
+                    'sub_category_id' => $subCategoryId ? (int) $subCategoryId : null,
+                ];
+            })
+            ->unique(fn ($row) => $row['category_id'].'-'.($row['sub_category_id'] ?? ''))
+            ->reject(fn ($row) => $row['category_id'].'-'.($row['sub_category_id'] ?? '') === $mainKey)
+            ->values();
+
+        $product->additionalCategories()->delete();
+        $product->additionalCategories()->createMany($rows->all());
     }
 
     /**
@@ -402,5 +473,30 @@ class ProductController extends Controller
             ->get(['id', 'name']);
 
         return response()->json($subCategories);
+    }
+
+    /**
+     * Slugify the value and append -2, -3, ... if another product already uses it.
+     */
+    private function uniqueSlug(string $value, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($value) ?: 'product';
+        $slug = $base;
+        $suffix = 2;
+
+        while (Product::where('slug', $slug)
+            ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+            ->exists()) {
+            $slug = $base . '-' . $suffix++;
+        }
+
+        return $slug;
+    }
+
+    private function cleanAlt($alt): ?string
+    {
+        $alt = trim(preg_replace('/\s+/', ' ', (string) $alt));
+
+        return $alt === '' ? null : mb_substr($alt, 0, 150);
     }
 }

@@ -13,10 +13,12 @@ use App\Http\Controllers\Admin\PromotionController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\FeaturedProductController;
+use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Middleware\AdminMiddleware;
 use App\Models\Banner;
 use App\Http\Controllers\WishlistController;
 use App\Http\Controllers\ShopController;
+use App\Http\Controllers\CategoryListController;
 use App\Http\Controllers\ProductDetailsController;
 use App\Http\Controllers\ProductReviewController;
 
@@ -24,6 +26,7 @@ use App\Http\Controllers\ProductReviewController;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/shop', [ShopController::class, 'index'])->name('shop');
+Route::get('/categories', [CategoryListController::class, 'index'])->name('categories');
 Route::get('/search/live', [ShopController::class, 'liveSearch'])->name('search.live');
 
 
@@ -81,6 +84,11 @@ Route::post('/admin/login', [AdminAuthController::class, 'adminLogin'])->name('a
 Route::post('/admin/logout', [AdminAuthController::class, 'adminLogout'])->name('admin.logout');
 
 use App\Http\Controllers\Admin\ShippingSettingController;
+use App\Http\Controllers\Admin\HomeStorySettingController;
+use App\Http\Controllers\Admin\HomeBrandsSettingController;
+use App\Http\Controllers\Admin\TopBannerSettingController;
+use App\Http\Controllers\Admin\ProductBenefitsSettingController;
+use App\Http\Controllers\Admin\HomePopupSettingController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\PickupController;
 use App\Http\Controllers\Admin\ReportController;
@@ -99,10 +107,12 @@ Route::middleware([AdminMiddleware::class])->prefix('admin')->name('admin.')->gr
     Route::resource('banners', BannerController::class);
     Route::post('categories/reorder', [CategoryController::class, 'reorder'])->name('categories.reorder');
     Route::resource('categories', CategoryController::class);
+    Route::post('sub-categories/reorder', [SubCategoryController::class, 'reorder'])->name('sub-categories.reorder');
     Route::resource('sub-categories', SubCategoryController::class);
     Route::resource('attributes', AttributeController::class);
     Route::resource('products', ProductController::class);
     Route::resource('promotions', PromotionController::class)->except('show');
+    Route::resource('reviews', AdminReviewController::class)->except('show');
     Route::get('categories/{category}/sub-categories', [ProductController::class, 'getSubCategories'])->name('categories.sub-categories');
     Route::delete('product-images/{image}', [ProductController::class, 'destroyGalleryImage'])->name('products.gallery.destroy');
     Route::get('products/{product}/variants', [ProductController::class, 'manageVariants'])->name('products.variants.manage');
@@ -137,6 +147,28 @@ Route::middleware([AdminMiddleware::class])->prefix('admin')->name('admin.')->gr
     Route::get('settings/shipping', [ShippingSettingController::class, 'index'])->name('settings.shipping.index');
     Route::post('settings/shipping', [ShippingSettingController::class, 'update'])->name('settings.shipping.update');
 
+    // Home page "Award-Winning, World-Class" story sections
+    Route::get('settings/home-story', [HomeStorySettingController::class, 'index'])->name('settings.home-story.index');
+    Route::post('settings/home-story/{section}', [HomeStorySettingController::class, 'update'])
+        ->whereNumber('section')
+        ->name('settings.home-story.update');
+
+    // Home page "Our trusted Brands" section background image
+    Route::get('settings/home-brands', [HomeBrandsSettingController::class, 'index'])->name('settings.home-brands.index');
+    Route::post('settings/home-brands', [HomeBrandsSettingController::class, 'update'])->name('settings.home-brands.update');
+
+    // Scrolling announcement banner at the top of every storefront page
+    Route::get('settings/top-banner', [TopBannerSettingController::class, 'index'])->name('settings.top-banner.index');
+    Route::post('settings/top-banner', [TopBannerSettingController::class, 'update'])->name('settings.top-banner.update');
+
+    // Benefit badges under the price on the product details page
+    Route::get('settings/product-benefits', [ProductBenefitsSettingController::class, 'index'])->name('settings.product-benefits.index');
+    Route::post('settings/product-benefits', [ProductBenefitsSettingController::class, 'update'])->name('settings.product-benefits.update');
+
+    // Promo popup shown when visitors open the home page
+    Route::get('settings/home-popup', [HomePopupSettingController::class, 'index'])->name('settings.home-popup.index');
+    Route::post('settings/home-popup', [HomePopupSettingController::class, 'update'])->name('settings.home-popup.update');
+
     // Featured Products (Best Sellers & New Arrivals)
     Route::get('featured/best-sellers', [FeaturedProductController::class, 'bestSellers'])->name('featured.best-sellers');
     Route::post('featured/best-sellers/add', [FeaturedProductController::class, 'addBestSeller'])->name('featured.best-sellers.add');
@@ -145,4 +177,31 @@ Route::middleware([AdminMiddleware::class])->prefix('admin')->name('admin.')->gr
     Route::get('featured/new-arrivals', [FeaturedProductController::class, 'newArrivals'])->name('featured.new-arrivals');
     Route::post('featured/new-arrivals/add', [FeaturedProductController::class, 'addNewArrival'])->name('featured.new-arrivals.add');
     Route::delete('featured/new-arrivals/{product}', [FeaturedProductController::class, 'removeNewArrival'])->name('featured.new-arrivals.remove');
+
+    Route::get('featured/on-sale', [FeaturedProductController::class, 'onSale'])->name('featured.on-sale');
+    Route::post('featured/on-sale/add', [FeaturedProductController::class, 'addOnSale'])->name('featured.on-sale.add');
+    Route::delete('featured/on-sale/{product}', [FeaturedProductController::class, 'removeOnSale'])->name('featured.on-sale.remove');
 });
+
+/*
+|--------------------------------------------------------------------------
+| SEO: sitemap and clean catalog URLs
+|--------------------------------------------------------------------------
+| Keep these LAST. /{category} and /{category}/{subCategory} only receive
+| URLs no route above matched; unknown slugs are a 404 (or a 301 for an old
+| slug). Category slugs that clash with a route above are blocked in admin.
+*/
+Route::get('/sitemap.xml', [\App\Http\Controllers\SitemapController::class, 'index'])->name('sitemap');
+Route::get('/sitemap-pages.xml', [\App\Http\Controllers\SitemapController::class, 'pages'])->name('sitemap.pages');
+Route::get('/sitemap-categories.xml', [\App\Http\Controllers\SitemapController::class, 'categories'])->name('sitemap.categories');
+Route::get('/sitemap-products.xml', [\App\Http\Controllers\SitemapController::class, 'products'])->name('sitemap.products');
+Route::get('/robots.txt', [\App\Http\Controllers\RobotsController::class, 'index'])->name('robots');
+Route::get('/brands/{brand}', [ShopController::class, 'brand'])
+    ->where('brand', '[A-Za-z0-9_-]+')
+    ->name('brand.show');
+Route::get('/{category}/{subCategory}', [ShopController::class, 'subCategory'])
+    ->where(['category' => '[A-Za-z0-9_-]+', 'subCategory' => '[A-Za-z0-9_-]+'])
+    ->name('sub-category.show');
+Route::get('/{category}', [ShopController::class, 'category'])
+    ->where('category', '[A-Za-z0-9_-]+')
+    ->name('category.show');

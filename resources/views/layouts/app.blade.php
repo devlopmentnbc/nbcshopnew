@@ -6,9 +6,15 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <title>@yield('title', "Nature's Beauty Creations")</title>
-    <meta name="robots" content="index, follow">
+    <meta name="robots" content="{{ config('seo.noindex') ? 'noindex, nofollow' : trim($__env->yieldContent('robots', 'index, follow')) }}">
+    @php
+        $canonicalUrl = trim($__env->yieldContent('canonical', \App\Support\Seo::canonical()));
+    @endphp
+    @if ($canonicalUrl !== '')
+        <link rel="canonical" href="{!! $canonicalUrl !!}">
+    @endif
     <meta name="description"
-        content="Shop authentic herbal beauty and personal care products from Nature's Beauty Creations.">
+        content="@yield('meta_description', \App\Support\Seo::DEFAULT_DESCRIPTION)">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -78,62 +84,7 @@
 
         <div
             class="rbt-header-wrapper rbt-header-sticky-activation rbt-header-wrapper-three rbt-header-wrapper-one header-space-between header-not-transparent header-sticky plr--0 nbc-shop-header">
-            <div
-                class="rbt-header-campaign rbt-header-campaign-1 rbt-header-top-news rbt-topbar-bg-img rbt-topbar-bg-one">
-                <div class="rbt-corner-portion-wrapper">
-                    <div class="container">
-                        <div class="row justify-content-center">
-                            <div class="col-lg-12">
-                                <div class="inner justify-content-center">
-                                    <div class="rbt-text-swiper-container rbt-arrow-vertical">
-                                        <div class="swiper-wrapper w-100">
-                                            <div class="swiper-slide">
-                                                <div class="rbt-fancy-item fancy-menu-text fancy-menu-start">
-                                                    <p class="rbt-fancy-text rbt-text-color-white">Authentic NBC
-                                                        products delivered islandwide.
-                                                        <a class="rbt-text-color-white" href="{{ route('shop') }}">Shop
-                                                            Now</a>
-                                                    </p>
-                                                </div>
-                                            </div>
-                                            <div class="swiper-slide">
-                                                <div class="rbt-fancy-item fancy-menu-text fancy-menu-start">
-                                                    <p class="rbt-fancy-text rbt-text-color-white">Herbal beauty
-                                                        inspired by nature since 1984.
-                                                        <a class="rbt-text-color-white" href="{{ route('shop') }}">Shop
-                                                            Now</a>
-                                                    </p>
-                                                </div>
-                                            </div>
-                                            <div class="swiper-slide">
-                                                <div class="rbt-fancy-item fancy-menu-text fancy-menu-start">
-                                                    <p class="rbt-fancy-text rbt-text-color-white">Discover special
-                                                        online offers from NBC.
-                                                        <a class="rbt-text-color-white" href="{{ route('shop') }}">Shop
-                                                            Now</a>
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div class="rbt-verticle-arrow rbt-text-color-white rbt-arrow-prev">
-                                            <i class="fa-regular fa-chevron-up"></i>
-                                        </div>
-                                        <div class="rbt-verticle-arrow rbt-text-color-white rbt-arrow-next">
-                                            <i class="fa-regular fa-chevron-down"></i>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="icon-close position-right">
-                    <button class="rbt-round-btn btn-white-off bgsection-activation" aria-label="Close Button">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
-                </div>
-            </div>
+            @include('partials.top-banner')
             <div class="rbt-wrapper-middle rbt-header-middle-one @@has-bg-transparent">
                 <div class="rbt-fullwidth-wrapper">
                     <div class="mainbar-row @@navigationEnd align-items-center">
@@ -157,7 +108,7 @@
                                     </div>
                                 </div>
                                 <div class="header-info p-0 d-none rbt-category-update rbt-category-update-var-modern">
-                                    <a class="rbt-btn-transparent has-bg-shape-hover" href="shop-by-categories.html">
+                                    <a class="rbt-btn-transparent has-bg-shape-hover" href="{{ route('categories') }}">
                                         <i class="fa-solid fa-bars"></i>
                                         <span>Shop by Categories</span>
                                     </a>
@@ -288,7 +239,7 @@
                         <span class="text-muted small fw-bold">SEARCH RESULTS</span>
                         <span class="badge bg-light text-dark nbc-live-search-count">0 found</span>
                     </div>
-                    <div class="nbc-live-search-results list-group shadow-sm rounded-12 overflow-hidden mb-3" style="max-height: 350px; overflow-y: auto;">
+                    <div class="nbc-live-search-results list-group shadow-sm rounded-12 mb-3" style="max-height: min(60vh, 480px); overflow-y: auto; overscroll-behavior: contain;">
                     </div>
                 </div>
 
@@ -328,65 +279,7 @@
         <a href="javascript:void(0);" class="close_search_dropdown"></a>
         <div
             class="rbt-header-common-sticky-activation rbt-header-wrapper-common justify-content-between nbc-shop-header">
-            <div
-                class="rbt-header-campaign rbt-header-campaign-1 rbt-header-top-news rbt-topbar-bg-img rbt-topbar-bg-one w-100">
-                <div class="rbt-corner-portion-wrapper">
-                    <div class="container">
-                        <div class="row justify-content-center">
-                            <div class="col-lg-6">
-                                <div class="inner justify-content-center">
-                                    <div class="rbt-text-swiper-container rbt-arrow-vertical">
-                                        <div class="swiper-wrapper">
-                                            <div class="swiper-slide">
-                                                <div class="rbt-fancy-item fancy-menu-text fancy-menu-center">
-                                                    <p class="rbt-fancy-text rbt-text-color-white">Top products.
-                                                        Better prices
-                                                        -under Rs. 100.
-                                                        <a class="rbt-text-color-white"
-                                                            href="{{ route('shop') }}">Shop Now</a>
-                                                    </p>
-                                                </div>
-                                            </div>
-                                            <div class="swiper-slide">
-                                                <div class="rbt-fancy-item fancy-menu-text fancy-menu-center">
-                                                    <p class="rbt-fancy-text rbt-text-color-white">Top products.
-                                                        Better prices
-                                                        -under Rs. 100.
-                                                        <a class="rbt-text-color-white"
-                                                            href="{{ route('shop') }}">Shop Now</a>
-                                                    </p>
-                                                </div>
-                                            </div>
-                                            <div class="swiper-slide">
-                                                <div class="rbt-fancy-item fancy-menu-text fancy-menu-center">
-                                                    <p class="rbt-fancy-text rbt-text-color-white">Top products.
-                                                        Better prices
-                                                        -under Rs. 100.
-                                                        <a class="rbt-text-color-white"
-                                                            href="{{ route('shop') }}">Shop Now</a>
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div class="rbt-verticle-arrow rbt-text-color-white rbt-arrow-prev">
-                                            <i class="fa-regular fa-chevron-up"></i>
-                                        </div>
-                                        <div class="rbt-verticle-arrow rbt-text-color-white rbt-arrow-next">
-                                            <i class="fa-regular fa-chevron-down"></i>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="icon-close position-right">
-                    <button class="rbt-round-btn btn-white-off bgsection-activation" aria-label="Close Button">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
-                </div>
-            </div>
+            @include('partials.top-banner')
             <div class="rbt-fullwidth-wrapper">
                 <div class="mainbar-row rbt-mainbar-row-md-height @@navigationEnd align-items-center">
                     <div class="header-left">
@@ -575,7 +468,7 @@
                             <span class="text-muted small fw-bold">SEARCH RESULTS</span>
                             <span class="badge bg-light text-dark nbc-live-search-count">0 found</span>
                         </div>
-                        <div class="nbc-live-search-results list-group shadow-sm rounded-12 overflow-hidden mb-3" style="max-height: 350px; overflow-y: auto;">
+                        <div class="nbc-live-search-results list-group shadow-sm rounded-12 mb-3" style="max-height: min(60vh, 480px); overflow-y: auto; overscroll-behavior: contain;">
                         </div>
                     </div>
 
@@ -1216,7 +1109,14 @@
                                             </div>
                                         </a>`;
                                     });
+                                    if (data.count > products.length && data.view_all_url) {
+                                        html += `
+                                        <a href="${data.view_all_url}" class="list-group-item list-group-item-action text-center fw-bold small p-2">
+                                            View all ${data.count} results
+                                        </a>`;
+                                    }
                                     resultsDiv.innerHTML = html;
+                                    resultsDiv.scrollTop = 0;
                                     container.style.display = 'block';
                                 } else {
                                     resultsDiv.innerHTML = `
@@ -1236,10 +1136,6 @@
         })();
     </script>
 
-    <script type="module" src="beacon.min.js/v4513226cdae34746b4dedf0b4dfa099e1781791509496"
-        integrity="sha512-ZE9pZaUXND66v380QUtch/5sE9tPFh2zg45pR2PB0CVkCtOREv2AJKkSidISWkysEuQ0EH8faUU5du78bx87UQ=="
-        data-cf-beacon='{"version":"2024.11.0","token":"4a64ee10db7a4427ba649e901229556e","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}'
-        crossorigin="anonymous"></script>
 </body>
 
 

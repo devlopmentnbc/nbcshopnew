@@ -1,12 +1,15 @@
 @extends('layouts.app')
 
-@section('title', "Nature's Beauty Creations | Official Online Shop")
+@section('title', "Nature's Secrets & Panda Baby Online Shop Sri Lanka | NBC")
+@section('meta_description', \App\Support\SeoDescriptionSeed::HOME)
 
 @section('content')
     <div class="nbc-home-sections">
         <!-- Start Component Area -->
         <div class="rbt-component-area rbt-products-banner-area rbt-bg-color-white nbc-home-hero">
             <div class="wrapper nbc-hero-wrapper">
+                {{-- Page H1 for search engines / screen readers; the hero itself is an image slider. --}}
+                <h1 class="nbc-visually-hidden">{{ \App\Support\SeoH1Seed::HOME }}</h1>
                 @php
                     $displayBanners = isset($banners) && $banners->count() > 0 ? $banners : null;
                     $defaultHeroBanners = [
@@ -139,7 +142,8 @@
         <div class="rbt-component-area rbt-brands-area rbt-bg-color-white rbt-section-gap2 nbc-brand-section">
             <div class="rbt-fullwidth-wrapper">
                 <div
-                    class="rbt-gray-contain-box rbt-gray-contain-box-style-one has-bg-image has-bg-image-01 pt--80 pb--80">
+                    class="rbt-gray-contain-box rbt-gray-contain-box-style-one has-bg-image has-bg-image-01 pt--80 pb--80"
+                    @if (!empty($brandsBackgroundUrl)) style="background-image: url('{{ $brandsBackgroundUrl }}');" @endif>
                     <div class="container">
 
                         <div class="row">
@@ -185,7 +189,7 @@
                                     <div
                                         class="rbt-brand text-center style-three rbt-scroll-trigger fade_in animation-order-{{ $animOrder }}">
                                         <div class="inner">
-                                            <a href="{{ route('shop', ['brand' => $brand->slug]) }}"
+                                            <a href="{{ $brand->url() }}"
                                                 class="brand-image d-block rbt-scroll-trigger zoom_in animation-order-{{ $animOrder }}"
                                                 title="View {{ $brand->name }} Products">
                                                 <img src="{{ $logoSrc }}" alt="{{ $brand->name }}">
@@ -276,51 +280,6 @@
 
 
 
-        @php
-            $saleProducts = [
-                [
-                    'name' => 'Niacinamide Face Serum',
-                    'brand' => "Nature's Secret",
-                    'brand_slug' => 'natures-secret',
-                    'image' => 'assets/images/nbc/Niacinamide.png',
-                    'original_price' => 'Rs. 2,750.00',
-                    'sale_price' => 'Rs. 2,450.00',
-                    'discount' => 11,
-                    'reviews' => 25,
-                ],
-                [
-                    'name' => 'Sakura Body Wash',
-                    'brand' => 'Misumi',
-                    'brand_slug' => 'misumi',
-                    'image' => 'assets/images/nbc/Misumi/Sakura Body Wash.png',
-                    'original_price' => 'Rs. 1,290.00',
-                    'sale_price' => 'Rs. 990.00',
-                    'discount' => 23,
-                    'reviews' => 18,
-                ],
-                [
-                    'name' => 'Perfume Shampoo',
-                    'brand' => "Nature's Secret",
-                    'brand_slug' => 'natures-secret',
-                    'image' => "assets/images/nbc/Nature's Secret/Perfume-Shampoo.png",
-                    'original_price' => 'Rs. 1,450.00',
-                    'sale_price' => 'Rs. 1,190.00',
-                    'discount' => 18,
-                    'reviews' => 21,
-                ],
-                [
-                    'name' => 'Champion Herbal Fresh Soap',
-                    'brand' => 'Champion',
-                    'brand_slug' => 'champion',
-                    'image' => 'assets/images/nbc/Champion/Herbal Fresh Soap.png',
-                    'original_price' => 'Rs. 320.00',
-                    'sale_price' => 'Rs. 275.00',
-                    'discount' => 14,
-                    'reviews' => 32,
-                ],
-            ];
-        @endphp
-
         <!-- Start New Arrivals Area -->
         <div class="rbt-component-area rbt-products-area nbc-product-section mb--60">
             <div class="rbt-fullwidth-wrapper">
@@ -353,10 +312,10 @@
                                         <div
                                             class="rbt-card rbt-product-card rbt-product-card-style-2 rounded--12 rbt-scroll-trigger fade_in animation-order-1">
                                             <div class="rbt-card-img top-rounded-md">
-                                                <a href="{{ route('product.details', $product->slug ?: $product->id) }}">
+                                                <a href="{{ $product->url() }}">
                                                     <img class="rbt-scroll-trigger fade_in animation-order-1 rbt-prd-img"
                                                         src="{{ $product->image ? asset($product->image) : asset('assets/images/nbc/Misumi/Momo Perfume.png') }}"
-                                                        alt="{{ $product->name }}">
+                                                        alt="{{ $product->imageAlt() }}">
                                                 </a>
                                                 <div class="rbt-badge-wrapper rbt-content-top-left">
                                                     <div class="rbt-product-badge rbt-product-badge-bg-primary">NEW</div>
@@ -375,18 +334,9 @@
                                                     </a>
                                                     <h2 class="rbt-card-title">
                                                         <a
-                                                            href="{{ route('product.details', $product->slug ?: $product->id) }}">{{ $product->name }}</a>
+                                                            href="{{ $product->url() }}">{{ $product->name }}</a>
                                                     </h2>
-                                                    <div class="rbt-card-rating">
-                                                        <ul class="rbt-rating-icon-list">
-                                                            <li><i class="fa-solid fa-star rbt-rated-icon"></i></li>
-                                                            <li><i class="fa-solid fa-star rbt-rated-icon"></i></li>
-                                                            <li><i class="fa-solid fa-star rbt-rated-icon"></i></li>
-                                                            <li><i class="fa-solid fa-star rbt-rated-icon"></i></li>
-                                                            <li><i class="fa-solid fa-star rbt-rated-icon"></i></li>
-                                                        </ul>
-                                                        <p class="rating-digit">(5.0)</p>
-                                                    </div>
+                                                    @include('partials.product-rating', ['product' => $product])
                                                     @php $newArrivalPricing = $product->pricingSummary(); @endphp
                                                     <div class="pricing-part">
                                                         @if ($newArrivalPricing['has_sale'])
@@ -504,6 +454,7 @@
             <!-- End Component Area -->
         @endif
 
+        @if ($saleProducts->isNotEmpty())
         <!-- Start On Sale Products Area -->
         <div class="rbt-component-area rbt-products-area nbc-product-section nbc-sale-section rbt-section-gap2Bottom">
             <div class="rbt-fullwidth-wrapper">
@@ -552,42 +503,9 @@
             </div>
         </div>
         <!-- End On Sale Products Area -->
+        @endif
 
-        <!-- Start NBC Factory Story Area -->
-        <section class="rbt-component-area nbc-story-section" aria-labelledby="nbc-story-image-title">
-            <div class="rbt-fullwidth-wrapper">
-                <div class="nbc-story-card">
-                    <div class="nbc-story-copy rbt-scroll-trigger fade_in animation-order-1">
-                        <span class="nbc-story-eyebrow">Nature's Beauty Creations Limited</span>
-                        <h2 id="nbc-story-image-title">
-                            An Award-Winning, World-Class,
-                            <em>Eco-friendly Factory</em>
-                        </h2>
-                        <p class="nbc-story-lead">
-                            We are honoured to be Sri Lanka’s most awarded, certified and environment-friendly cosmetics
-                            manufacturer
-                        </p>
-
-                        <a class="nbc-story-link" href="https://palegoldenrod-squirrel-304943.hostingersite.com/"
-                            target="_blank" rel="noopener">
-                            Read More Of Our Story
-                            <span class="nbc-story-link-icon" aria-hidden="true">
-                                <i class="fa-solid fa-arrow-up-right"></i>
-                            </span>
-                        </a>
-                    </div>
-
-                    <div class="nbc-story-media rbt-scroll-trigger fade_in animation-order-2">
-                        <div class="nbc-story-image">
-                            <img src="https://img.youtube.com/vi/TpYrcp4VdDs/maxresdefault.jpg"
-                                alt="A glimpse inside Nature's Beauty Creations" loading="lazy">
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </section>
-        <!-- End NBC Factory Story Area -->
+        @include('partials.home-story-section', ['number' => 1, 'story' => $storySections[1]])
 
         <!-- Start Best Sellers Area -->
         <div class="rbt-component-area rbt-products-area nbc-product-section mb--60">
@@ -621,10 +539,10 @@
                                         <div
                                             class="rbt-card rbt-product-card rbt-product-card-style-2 rounded--12 rbt-scroll-trigger fade_in animation-order-1">
                                             <div class="rbt-card-img top-rounded-md">
-                                                <a href="{{ route('product.details', $product->slug ?: $product->id) }}">
+                                                <a href="{{ $product->url() }}">
                                                     <img class="rbt-scroll-trigger fade_in animation-order-1 rbt-prd-img"
                                                         src="{{ $product->image ? asset($product->image) : asset('assets/images/nbc/Nature\'s Secret/herbel-hair-oil1.png') }}"
-                                                        alt="{{ $product->name }}">
+                                                        alt="{{ $product->imageAlt() }}">
                                                 </a>
                                                 <div class="rbt-badge-wrapper rbt-content-top-left">
                                                     <div class="rbt-product-badge rbt-product-badge-bg-secondary">BEST
@@ -644,18 +562,9 @@
                                                     </a>
                                                     <h2 class="rbt-card-title">
                                                         <a
-                                                            href="{{ route('product.details', $product->slug ?: $product->id) }}">{{ $product->name }}</a>
+                                                            href="{{ $product->url() }}">{{ $product->name }}</a>
                                                     </h2>
-                                                    <div class="rbt-card-rating">
-                                                        <ul class="rbt-rating-icon-list">
-                                                            <li><i class="fa-solid fa-star rbt-rated-icon"></i></li>
-                                                            <li><i class="fa-solid fa-star rbt-rated-icon"></i></li>
-                                                            <li><i class="fa-solid fa-star rbt-rated-icon"></i></li>
-                                                            <li><i class="fa-solid fa-star rbt-rated-icon"></i></li>
-                                                            <li><i class="fa-solid fa-star rbt-rated-icon"></i></li>
-                                                        </ul>
-                                                        <p class="rating-digit">(5.0)</p>
-                                                    </div>
+                                                    @include('partials.product-rating', ['product' => $product])
                                                     @php $bestSellerPricing = $product->pricingSummary(); @endphp
                                                     <div class="pricing-part">
                                                         @if ($bestSellerPricing['has_sale'])
@@ -807,7 +716,7 @@
                                     class="rbt-bold--text">daily care ritual</span></h2>
                         </div>
                         <a class="rbt-btn rbt-btn-secondary rbt-btn-sm-2 rbt-scroll-trigger fade_in animation-order-2"
-                            href="categories-list.html">
+                            href="{{ route('categories') }}">
                             <span class="btn-text">View All Categories</span>
                             <span class="btn-icon ml--4"><i
                                     class="fa-sharp fa-solid fa-arrow-up-right-from-square"></i></span>
@@ -824,14 +733,14 @@
                                 class="rbt-cat-box rbt-cat-box-5 variation-one rbt-scroll-trigger fade_in animation-order-{{ ($index % 5) + 1 }}">
                                 <div class="inner">
                                     <div class="rbt-image-portion position-relative overflow-hidden">
-                                        <a href="{{ route('shop', ['category' => $category->slug ?: $category->id]) }}">
+                                        <a href="{{ $category->url() }}">
                                             <img class="rbt-scroll-trigger zoom_in animation-order-{{ ($index % 5) + 1 }}"
                                                 src="{{ $category->image ? asset($category->image) : asset('assets/images/nbc/Nature\'s Secret/herbel-hair-oil1.png') }}"
                                                 alt="{{ $category->name }}">
                                         </a>
                                         <div class="rbt-right-corner-portion bottom--position">
                                             <div class="rbt-corner-portion-wrapper">
-                                                <a href="{{ route('shop', ['category' => $category->slug ?: $category->id]) }}"
+                                                <a href="{{ $category->url() }}"
                                                     class="rbt-card-link-btn"><i
                                                         class="fa-solid fa-arrow-up-right"></i></a>
                                             </div>
@@ -840,7 +749,7 @@
                                     <div class="content text-center">
                                         <p class="title">
                                             <a
-                                                href="{{ route('shop', ['category' => $category->slug ?: $category->id]) }}">{{ $category->name }}</a>
+                                                href="{{ $category->url() }}">{{ $category->name }}</a>
                                         </p>
                                     </div>
                                 </div>
@@ -919,62 +828,7 @@
             });
         </script>
 
-        <!-- Start NBC Factory Story Area -->
-        <section class="rbt-component-area nbc-story-section" aria-labelledby="nbc-story-title">
-            <div class="rbt-fullwidth-wrapper">
-                <div class="nbc-story-card">
-                    <div class="nbc-story-copy rbt-scroll-trigger fade_in animation-order-1">
-                        <span class="nbc-story-eyebrow">Nature's Beauty Creations Limited</span>
-                        <h2 id="nbc-story-title">
-                            An Award-Winning, World-Class,
-                            <em>Eco-friendly Factory</em>
-                        </h2>
-                        <p class="nbc-story-lead">
-                            We are honoured to be Sri Lanka’s most awarded, certified and environment-friendly cosmetics
-                            manufacturer
-                        </p>
-
-                        <a class="nbc-story-link" href="https://palegoldenrod-squirrel-304943.hostingersite.com/"
-                            target="_blank" rel="noopener">
-                            Read More Of Our Story
-                            <span class="nbc-story-link-icon" aria-hidden="true">
-                                <i class="fa-solid fa-arrow-up-right"></i>
-                            </span>
-                        </a>
-                    </div>
-
-                    <div class="nbc-story-media rbt-scroll-trigger fade_in animation-order-2">
-                        <div class="nbc-story-video" data-nbc-story-video>
-                            <img src="https://img.youtube.com/vi/TpYrcp4VdDs/maxresdefault.jpg"
-                                alt="A glimpse inside Nature's Beauty Creations" loading="lazy">
-                            <button class="nbc-story-video-play" type="button"
-                                aria-label="Play the Nature's Beauty Creations story video">
-                                <i class="fa-solid fa-play" aria-hidden="true"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-        <script>
-            document.addEventListener('DOMContentLoaded', function() {
-                const storyVideo = document.querySelector('[data-nbc-story-video]');
-                const playButton = storyVideo?.querySelector('.nbc-story-video-play');
-
-                playButton?.addEventListener('click', function() {
-                    const iframe = document.createElement('iframe');
-                    iframe.src =
-                        'https://www.youtube.com/embed/TpYrcp4VdDs?autoplay=1&controls=0&rel=0&modestbranding=1';
-                    iframe.title = "Sri Lanka's Greenest Cosmetics Manufacturer - Nature's Beauty Creations";
-                    iframe.allow =
-                        'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-                    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
-                    iframe.allowFullscreen = true;
-                    storyVideo.replaceChildren(iframe);
-                });
-            });
-        </script>
-        <!-- End NBC Factory Story Area -->
+        @include('partials.home-story-section', ['number' => 2, 'story' => $storySections[2]])
     </div>
     <!-- Start Component Area -->
     <div class="rbt-component-area rbt-quick-inf-area rbt-bg-color-primary ptb--24">
@@ -1038,4 +892,5 @@
 
     <!-- Start Footer aera -->
 
+    @include('partials.home-popup')
 @endsection
