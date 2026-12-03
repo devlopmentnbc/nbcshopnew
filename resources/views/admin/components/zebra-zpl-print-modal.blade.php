@@ -7,85 +7,109 @@
 
     Usage: @include('admin.components.zebra-zpl-print-modal', ['zplPdfUrl' => $url, 'zplFileName' => 'waybill'])
 --}}
-<div id="zebraZplModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-sm p-4 flex items-center justify-center">
-    <div class="relative w-full max-w-2xl rounded-2xl bg-white p-6 shadow-2xl">
-        <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
-            <div class="flex items-center gap-3">
-                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
-                    <i data-lucide="printer" class="h-5 w-5"></i>
-                </div>
+<style>
+    #zebraZplModal { position: fixed; inset: 0; z-index: 9999; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 23, 42, .6); overflow-y: auto; font-family: inherit; }
+    #zebraZplModal.zz-open { display: flex; }
+    #zebraZplModal .zz-panel { position: relative; width: 100%; max-width: 760px; background: #fff; color: #0f172a; border-radius: 16px; padding: 22px; box-shadow: 0 25px 50px -12px rgba(0,0,0,.35); max-height: calc(100vh - 32px); overflow-y: auto; }
+    #zebraZplModal .zz-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #f1f5f9; padding-bottom: 14px; margin-bottom: 16px; }
+    #zebraZplModal .zz-head-left { display: flex; align-items: center; gap: 12px; }
+    #zebraZplModal .zz-icon { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; background: #f1f5f9; color: #334155; flex-shrink: 0; }
+    #zebraZplModal .zz-title { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.3; }
+    #zebraZplModal .zz-sub { margin: 2px 0 0; font-size: 12px; color: #64748b; }
+    #zebraZplModal .zz-x { border: 0; background: transparent; color: #94a3b8; padding: 6px; border-radius: 8px; cursor: pointer; }
+    #zebraZplModal .zz-x:hover { background: #f1f5f9; color: #475569; }
+    #zebraZplModal .zz-body { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 680px) { #zebraZplModal .zz-body { grid-template-columns: 1fr; } }
+    #zebraZplModal .zz-preview { display: flex; align-items: flex-start; justify-content: center; border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 10px; padding: 8px; min-height: 320px; }
+    #zebraZplModal .zz-preview canvas { width: 100%; max-width: 280px; border: 1px solid #e2e8f0; background: #fff; margin: 0 auto 6px; display: block; }
+    #zebraZplModal .zz-empty { font-size: 12px; color: #94a3b8; padding-top: 140px; text-align: center; }
+    #zebraZplModal .zz-field { margin-bottom: 12px; }
+    #zebraZplModal .zz-label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px; }
+    #zebraZplModal .zz-input { height: 36px; width: 100%; box-sizing: border-box; border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 8px; padding: 0 8px; font-size: 13px; color: #1e293b; outline: none; }
+    #zebraZplModal .zz-input:focus { border-color: #94a3b8; background: #fff; }
+    #zebraZplModal .zz-row { display: flex; gap: 8px; }
+    #zebraZplModal .zz-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    #zebraZplModal .zz-btn-icon { height: 36px; width: 38px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border: 1px solid #e2e8f0; background: #fff; border-radius: 8px; color: #475569; cursor: pointer; }
+    #zebraZplModal .zz-btn-icon:hover { background: #f1f5f9; }
+    #zebraZplModal .zz-hint { font-size: 11px; color: #94a3b8; margin: 4px 0 0; line-height: 1.4; }
+    #zebraZplModal .zz-hint a { color: #64748b; text-decoration: underline; }
+    #zebraZplModal .zz-status { border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 8px; padding: 8px 10px; font-size: 12px; color: #475569; margin-bottom: 12px; }
+    #zebraZplModal .zz-actions { display: flex; gap: 8px; }
+    #zebraZplModal .zz-btn { height: 38px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 8px; padding: 0 14px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid transparent; }
+    #zebraZplModal .zz-btn-primary { flex: 1; background: #2563eb; color: #fff; }
+    #zebraZplModal .zz-btn-primary:hover { background: #1d4ed8; }
+    #zebraZplModal .zz-btn-primary:disabled { opacity: .6; cursor: wait; }
+    #zebraZplModal .zz-btn-ghost { background: #fff; color: #334155; border-color: #e2e8f0; }
+    #zebraZplModal .zz-btn-ghost:hover { background: #f1f5f9; }
+    #zebraZplModal input[type=range] { width: 100%; }
+    #zebraZplModal svg { width: 16px; height: 16px; }
+    #zebraZplModal .zz-icon svg { width: 20px; height: 20px; }
+</style>
+
+<div id="zebraZplModal">
+    <div class="zz-panel">
+        <div class="zz-head">
+            <div class="zz-head-left">
+                <div class="zz-icon"><i data-lucide="printer"></i></div>
                 <div>
-                    <h3 class="text-lg font-bold text-slate-900">Print Waybill to Zebra (4x6 ZPL)</h3>
-                    <p class="text-xs text-slate-500">PDF is converted to ZPL in your browser and sent via Zebra Browser Print.</p>
+                    <h3 class="zz-title">Print Waybill to Zebra (4x6 ZPL)</h3>
+                    <p class="zz-sub">PDF is converted to ZPL in your browser and sent via Zebra Browser Print.</p>
                 </div>
             </div>
-            <button type="button" onclick="ZebraZpl.close()" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors">
-                <i data-lucide="x" class="h-5 w-5"></i>
-            </button>
+            <button type="button" class="zz-x" onclick="ZebraZpl.close()" title="Close"><i data-lucide="x"></i></button>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- Preview -->
-            <div class="flex items-start justify-center rounded-lg border border-slate-200 bg-slate-50 p-2" style="min-height: 320px;">
-                <div id="zplPreviewWrap" style="width:100%; text-align:center;">
-                    <p id="zplPreviewEmpty" class="text-xs text-slate-400" style="padding-top:140px;">Preview will appear here…</p>
+        <div class="zz-body">
+            <div class="zz-preview">
+                <div id="zplPreviewWrap" style="width:100%;">
+                    <p class="zz-empty">Preview will appear here…</p>
                 </div>
             </div>
 
-            <!-- Settings -->
-            <div class="space-y-3">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Printer</label>
-                    <div class="flex gap-2">
-                        <select id="zplPrinterSelect" class="h-9 w-full rounded-lg border border-slate-200 bg-slate-50/50 px-2 text-xs text-slate-800 focus:outline-none">
-                            <option value="">Searching for printers…</option>
-                        </select>
-                        <button type="button" onclick="ZebraZpl.discoverPrinters()" title="Refresh printers" class="h-9 rounded-lg border border-slate-200 px-2 text-slate-600 hover:bg-slate-100">
-                            <i data-lucide="refresh-cw" class="h-4 w-4"></i>
-                        </button>
+            <div>
+                <div class="zz-field">
+                    <label class="zz-label">Printer</label>
+                    <div class="zz-row">
+                        <select id="zplPrinterSelect" class="zz-input"><option value="">Searching for printers…</option></select>
+                        <button type="button" class="zz-btn-icon" onclick="ZebraZpl.discoverPrinters()" title="Refresh printers"><i data-lucide="refresh-cw"></i></button>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-3">
+                <div class="zz-field zz-grid2">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Printer DPI</label>
-                        <select id="zplDpi" class="h-9 w-full rounded-lg border border-slate-200 bg-slate-50/50 px-2 text-xs text-slate-800 focus:outline-none">
-                            <option value="203" selected>203 dpi (8 dots/mm)</option>
-                            <option value="300">300 dpi (12 dots/mm)</option>
+                        <label class="zz-label">Printer DPI</label>
+                        <select id="zplDpi" class="zz-input">
+                            <option value="203" selected>203 dpi</option>
+                            <option value="300">300 dpi</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Copies</label>
-                        <input id="zplCopies" type="number" min="1" max="20" value="1" class="h-9 w-full rounded-lg border border-slate-200 bg-slate-50/50 px-2 text-xs text-slate-800 focus:outline-none">
+                        <label class="zz-label">Copies</label>
+                        <input id="zplCopies" type="number" min="1" max="20" value="1" class="zz-input">
                     </div>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">
-                        Black threshold <span id="zplThresholdVal" class="text-slate-400">160</span>
-                    </label>
-                    <input id="zplThreshold" type="range" min="60" max="230" value="160" style="width:100%;">
-                    <p class="text-[11px] text-slate-400">Higher = darker print. Lower if barcodes look bold/blurry.</p>
+                <div class="zz-field">
+                    <label class="zz-label">Darkness threshold: <span id="zplThresholdVal" style="color:#94a3b8;">160</span></label>
+                    <input id="zplThreshold" type="range" min="60" max="230" value="160">
+                    <p class="zz-hint">Higher = darker print. Lower it if barcodes look bold or blurry.</p>
                 </div>
 
-                <div id="zplStatus" class="rounded-lg bg-slate-50 border border-slate-200 p-2 text-[12px] text-slate-600">Ready.</div>
+                <div id="zplStatus" class="zz-status">Ready.</div>
 
-                <div class="flex flex-wrap gap-2 pt-1">
-                    <button type="button" id="zplPrintBtn" onclick="ZebraZpl.print()" class="flex-1 h-9 rounded-lg bg-brand-600 px-3 text-[13px] font-semibold text-white hover:bg-brand-700 flex items-center justify-center gap-1.5 cursor-pointer">
-                        <i data-lucide="printer" class="h-4 w-4"></i> Print to Zebra
-                    </button>
-                    <button type="button" onclick="ZebraZpl.download()" class="h-9 rounded-lg border border-slate-200 px-3 text-[13px] font-semibold text-slate-700 hover:bg-slate-100 flex items-center justify-center gap-1.5 cursor-pointer">
-                        <i data-lucide="download" class="h-4 w-4"></i> .zpl
-                    </button>
+                <div class="zz-actions">
+                    <button type="button" id="zplPrintBtn" class="zz-btn zz-btn-primary" onclick="ZebraZpl.print()"><i data-lucide="printer"></i> Print to Zebra</button>
+                    <button type="button" class="zz-btn zz-btn-ghost" onclick="ZebraZpl.download()" title="Download ZPL file"><i data-lucide="download"></i> .zpl</button>
                 </div>
-                <p class="text-[11px] text-slate-400 leading-snug">
-                    Requires <a href="https://www.zebra.com/us/en/support-downloads/software/printer-software/browser-print.html" target="_blank" class="underline">Zebra Browser Print</a>
+                <p class="zz-hint" style="margin-top:10px;">
+                    Requires <a href="https://www.zebra.com/us/en/support-downloads/software/printer-software/browser-print.html" target="_blank" rel="noopener">Zebra Browser Print</a>
                     running on this computer. Without it, download the .zpl file and send it to the printer manually.
                 </p>
             </div>
         </div>
     </div>
 </div>
+
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
@@ -346,13 +370,13 @@ window.ZebraZpl = (function () {
     }
 
     function open() {
-        $('zebraZplModal').classList.remove('hidden');
+        $('zebraZplModal').classList.add('zz-open');
         if (window.lucide) lucide.createIcons();
         discoverPrinters();
         buildZpl().catch(function (e) { status(e.message || String(e), 'err'); });
     }
 
-    function close() { $('zebraZplModal').classList.add('hidden'); }
+    function close() { $('zebraZplModal').classList.remove('zz-open'); }
 
     document.addEventListener('DOMContentLoaded', function () {
         var t = $('zplThreshold');

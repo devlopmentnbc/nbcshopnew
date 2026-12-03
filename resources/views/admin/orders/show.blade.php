@@ -275,7 +275,7 @@
                             <a href="{{ route('admin.orders.citypak.waybill', [$order->id, 'page_size' => '4X6', 'per_page_waybill_count' => 1]) }}" target="_blank" class="h-9 rounded-base border border-surface-line bg-surface-body px-3 text-[13px] font-semibold text-ink-700 hover:bg-surface-muted transition-colors flex items-center justify-center gap-1">
                                 4x6 Label
                             </a>
-                            <button type="button" onclick="ZebraZpl.open()" class="h-9 rounded-base bg-slate-800 px-3 text-[13px] font-semibold text-white hover:bg-slate-900 transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
+                            <button type="button" onclick="ZebraZpl.open()" style="background:#1e293b;color:#fff;" class="h-9 rounded-base px-3 text-[13px] font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
                                 <i data-lucide="printer" class="h-4 w-4"></i> Zebra 4x6 (ZPL)
                             </button>
                             <button type="button" onclick="openPickupModal(1, {{ max(500, intval($order->total_weight_grams)) }})" class="h-9 rounded-base bg-amber-600 px-3 text-[13px] font-semibold text-white hover:bg-amber-700 transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
