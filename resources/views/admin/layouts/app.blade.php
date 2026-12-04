@@ -1,15 +1,15 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Unimart-inspired Tailwind admin dashboard HTML template.">
+    <meta name="description" content="Nature's Beauty Creations NBC IT Admin Dashboard.">
     <meta name="theme-color" content="#215ada">
     <meta name="color-scheme" content="light dark">
-    <link rel="icon" type="image/png" href="{{ asset('admin-assets/images/favicon.png') }}">
-    <link rel="apple-touch-icon" href="{{ asset('admin-assets/images/favicon.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('assets/images/nbc/logo-nbc2.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('assets/images/nbc/logo-nbc2.png') }}">
     <link rel="preload" as="image" href="{{ asset('admin-assets/images/banner/main-banner-01-1280.webp') }}" imagesrcset="assets/images/banner/main-banner-01-640.webp 640w, assets/images/banner/main-banner-01-1280.webp 1280w, assets/images/banner/main-banner-01.webp 1856w" imagesizes="(min-width: 1024px) calc(100vw - 326px), calc(100vw - 32px)" fetchpriority="high">
-    <title>@yield('title', 'Admin Dashboard - Unimart')</title>
+    <title>@yield('title', 'Admin Dashboard - NBC IT')</title>
     <script>
       try {
         var d = document.documentElement;
@@ -198,11 +198,10 @@
 </div>
  <aside id="admin-sidebar" data-sidebar="" class="dashboard-scrollbar fixed inset-y-0 left-0 z-40 flex w-sidebar -translate-x-full flex-col border-r border-surface-line bg-surface-card text-ink-700 lg:translate-x-0" aria-label="Primary navigation">
   <!-- Header: workspace switcher + collapse toggle -->
-  <div class="sidebar-header relative flex items-center gap-2 p-3">
-    <a href="{{ route('admin.dashboard') }}" class="ws-switch flex flex-1 items-center gap-2 rounded-base px-2 py-1.5" aria-label="Unimart dashboard">
-      <img src="{{ asset('admin-assets/images/logo/logo.webp') }}" alt="Unimart" width="142" height="32" decoding="async" class="logo-full h-8 w-auto dark:hidden max-w-[300px]">
-      <img src="{{ asset('admin-assets/images/logo/logo-blackbg.webp') }}" alt="Unimart" width="142" height="32" loading="lazy" decoding="async" class="logo-full hidden h-8 w-auto dark:block">
-      <img src="{{ asset('admin-assets/images/favicon.png') }}" alt="Unimart" width="36" height="36" loading="lazy" decoding="async" class="logo-mark hidden h-9 w-9 shrink-0 rounded-lg object-contain">
+  <div class="sidebar-header relative flex items-center gap-2 p-3 border-b border-surface-line/50">
+    <a href="{{ route('admin.dashboard') }}" class="ws-switch flex flex-1 items-center gap-2.5 rounded-base px-2 py-1.5" aria-label="Nature's Beauty Creations Admin Dashboard">
+      <img src="{{ asset('assets/images/nbc/logo-nbc2.png') }}" alt="Nature's Beauty Creations" class="logo-full h-10 w-auto object-contain">
+      <img src="{{ asset('assets/images/nbc/logo-nbc2.png') }}" alt="Nature's Beauty Creations" class="logo-mark hidden h-9 w-9 shrink-0 object-contain">
     </a>
 
     <button type="button" data-sidebar-collapse="" class="hidden h-9 w-9 shrink-0 items-center justify-center rounded-base text-ink-400 transition-colors hover:bg-surface-muted hover:text-ink-700 lg:inline-flex" aria-label="Collapse sidebar">
@@ -241,9 +240,29 @@
       <div data-nav-submenu="" class="nav-text grid grid-rows-[0fr] transition-all duration-300 ease-in-out">
         <div class="overflow-hidden">
           <div class="mt-0.5 space-y-0.5 pl-9 text-[13px]">
-            <a data-nav="products" href="products.html" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Products</a>
-            <a data-nav="add-product" href="add-product.html" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Add New Product</a>
-            <a data-nav="edit-product" href="edit-product.html" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Edit Product</a>
+            <a data-nav="products" href="{{ route('admin.products.index') }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Product List</a>
+            <a data-nav="add-product" href="{{ route('admin.products.create') }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Add New Product</a>
+            <a data-nav="best-sellers" href="{{ route('admin.featured.best-sellers') }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Best Sellers</a>
+            <a data-nav="new-arrivals" href="{{ route('admin.featured.new-arrivals') }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">New Arrivals</a>
+            <a data-nav="on-sale" href="{{ route('admin.featured.on-sale') }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">On Sale</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Featured Products -->
+    <div data-nav-group="" data-open="false">
+      <button type="button" data-nav-trigger="" title="Featured Products" class="sidebar-link flex w-full items-center gap-3 rounded-base px-2 py-2 text-[14px] text-ink-700 transition-colors hover:bg-surface-muted" aria-expanded="false">
+        <i data-lucide="sparkles" class="h-[18px] w-[18px] shrink-0 text-ink-500"></i>
+        <span class="nav-text flex-1 text-left">Featured Sections</span>
+        <i data-lucide="chevron-right" data-nav-chevron="" class="nav-text h-4 w-4 shrink-0 text-ink-400 transition-transform duration-300"></i>
+      </button>
+      <div data-nav-submenu="" class="nav-text grid grid-rows-[0fr] transition-all duration-300 ease-in-out">
+        <div class="overflow-hidden">
+          <div class="mt-0.5 space-y-0.5 pl-9 text-[13px]">
+            <a data-nav="featured-best-sellers" href="{{ route('admin.featured.best-sellers') }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Best Sellers (Max 6)</a>
+            <a data-nav="featured-new-arrivals" href="{{ route('admin.featured.new-arrivals') }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">New Arrivals (Max 6)</a>
+            <a data-nav="featured-on-sale" href="{{ route('admin.featured.on-sale') }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">On Sale (Max 4)</a>
           </div>
         </div>
       </div>
@@ -259,9 +278,10 @@
       <div data-nav-submenu="" class="nav-text grid grid-rows-[0fr] transition-all duration-300 ease-in-out">
         <div class="overflow-hidden">
           <div class="mt-0.5 space-y-0.5 pl-9 text-[13px]">
-            <a data-nav="categories" href="categories.html" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Category List</a>
-            <a data-nav="add-category" href="add-category.html" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Add New Category</a>
-            <a data-nav="edit-category" href="edit-category.html" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Edit Category</a>
+            <a data-nav="categories" href="{{ route('admin.categories.index') }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Category List</a>
+            <a data-nav="add-category" href="{{ route('admin.categories.create') }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Add New Category</a>
+            <a data-nav="sub-categories" href="{{ route('admin.sub-categories.index') }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Sub Category List</a>
+            <a data-nav="add-sub-category" href="{{ route('admin.sub-categories.create') }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Add Sub Category</a>
           </div>
         </div>
       </div>
@@ -277,9 +297,25 @@
       <div data-nav-submenu="" class="nav-text grid grid-rows-[0fr] transition-all duration-300 ease-in-out">
         <div class="overflow-hidden">
           <div class="mt-0.5 space-y-0.5 pl-9 text-[13px]">
-            <a data-nav="brands" href="brands.html" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Brand List</a>
-            <a data-nav="add-brand" href="add-brand.html" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Add New Brand</a>
-            <a data-nav="edit-brand" href="edit-brand.html" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Edit Brand</a>
+            <a data-nav="brands" href="{{ route('admin.brands.index') }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Brand List</a>
+            <a data-nav="add-brand" href="{{ route('admin.brands.create') }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Add New Brand</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Banners -->
+    <div data-nav-group="" data-open="false">
+      <button type="button" data-nav-trigger="" title="Banners" class="sidebar-link flex w-full items-center gap-3 rounded-base px-2 py-2 text-[14px] text-ink-700 transition-colors hover:bg-surface-muted" aria-expanded="false">
+        <i data-lucide="image" class="h-[18px] w-[18px] shrink-0 text-ink-500"></i>
+        <span class="nav-text flex-1 text-left">Banners</span>
+        <i data-lucide="chevron-right" data-nav-chevron="" class="nav-text h-4 w-4 shrink-0 text-ink-400 transition-transform duration-300"></i>
+      </button>
+      <div data-nav-submenu="" class="nav-text grid grid-rows-[0fr] transition-all duration-300 ease-in-out">
+        <div class="overflow-hidden">
+          <div class="mt-0.5 space-y-0.5 pl-9 text-[13px]">
+            <a data-nav="banners" href="{{ route('admin.banners.index') }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Banner List</a>
+            <a data-nav="add-banner" href="{{ route('admin.banners.create') }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Add New Banner</a>
           </div>
         </div>
       </div>
@@ -295,8 +331,42 @@
       <div data-nav-submenu="" class="nav-text grid grid-rows-[0fr] transition-all duration-300 ease-in-out">
         <div class="overflow-hidden">
           <div class="mt-0.5 space-y-0.5 pl-9 text-[13px]">
-            <a data-nav="attributes" href="attributes.html" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Attributes</a>
-            <a data-nav="add-attribute" href="add-attribute.html" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Add Attributes</a>
+            <a data-nav="attributes" href="{{ route('admin.attributes.index') }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Attribute List</a>
+            <a data-nav="add-attribute" href="{{ route('admin.attributes.create') }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Add Attributes</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Promotions -->
+    <div data-nav-group="" data-open="{{ request()->routeIs('admin.promotions.*') ? 'true' : 'false' }}">
+      <button type="button" data-nav-trigger="" title="Promotions" class="sidebar-link flex w-full items-center gap-3 rounded-base px-2 py-2 text-[14px] text-ink-700 transition-colors hover:bg-surface-muted" aria-expanded="{{ request()->routeIs('admin.promotions.*') ? 'true' : 'false' }}">
+        <i data-lucide="badge-percent" class="h-[18px] w-[18px] shrink-0 text-ink-500"></i>
+        <span class="nav-text flex-1 text-left">Promotions</span>
+        <i data-lucide="chevron-right" data-nav-chevron="" class="nav-text h-4 w-4 shrink-0 text-ink-400 transition-transform duration-300"></i>
+      </button>
+      <div data-nav-submenu="" class="nav-text grid {{ request()->routeIs('admin.promotions.*') ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]' }} transition-all duration-300 ease-in-out">
+        <div class="overflow-hidden">
+          <div class="mt-0.5 space-y-0.5 pl-9 text-[13px]">
+            <a data-nav="promotions" href="{{ route('admin.promotions.index') }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Promotion List</a>
+            <a data-nav="add-promotion" href="{{ route('admin.promotions.create') }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Add New Promotion</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reviews -->
+    <div data-nav-group="" data-open="{{ request()->routeIs('admin.reviews.*') ? 'true' : 'false' }}">
+      <button type="button" data-nav-trigger="" title="Reviews" class="sidebar-link flex w-full items-center gap-3 rounded-base px-2 py-2 text-[14px] text-ink-700 transition-colors hover:bg-surface-muted" aria-expanded="{{ request()->routeIs('admin.reviews.*') ? 'true' : 'false' }}">
+        <i data-lucide="star" class="h-[18px] w-[18px] shrink-0 text-ink-500"></i>
+        <span class="nav-text flex-1 text-left">Reviews</span>
+        <i data-lucide="chevron-right" data-nav-chevron="" class="nav-text h-4 w-4 shrink-0 text-ink-400 transition-transform duration-300"></i>
+      </button>
+      <div data-nav-submenu="" class="nav-text grid {{ request()->routeIs('admin.reviews.*') ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]' }} transition-all duration-300 ease-in-out">
+        <div class="overflow-hidden">
+          <div class="mt-0.5 space-y-0.5 pl-9 text-[13px]">
+            <a data-nav="reviews" href="{{ route('admin.reviews.index') }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Review List</a>
+            <a data-nav="add-review" href="{{ route('admin.reviews.create') }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Add Manual Review</a>
           </div>
         </div>
       </div>
@@ -343,23 +413,30 @@
     </a>
 
     <!-- Orders -->
-    <div data-nav-group="" data-open="false">
-      <button type="button" data-nav-trigger="" title="Orders" class="sidebar-link flex w-full items-center gap-3 rounded-base px-2 py-2 text-[14px] text-ink-700 transition-colors hover:bg-surface-muted" aria-expanded="false">
+    <div data-nav-group="" data-open="{{ request()->routeIs('admin.orders.*') ? 'true' : 'false' }}">
+      <button type="button" data-nav-trigger="" title="Orders" class="sidebar-link flex w-full items-center gap-3 rounded-base px-2 py-2 text-[14px] text-ink-700 transition-colors hover:bg-surface-muted" aria-expanded="{{ request()->routeIs('admin.orders.*') ? 'true' : 'false' }}">
         <i data-lucide="shopping-bag" class="h-[18px] w-[18px] shrink-0 text-ink-500"></i>
         <span class="nav-text flex-1 text-left">Orders</span>
         <i data-lucide="chevron-right" data-nav-chevron="" class="nav-text h-4 w-4 shrink-0 text-ink-400 transition-transform duration-300"></i>
       </button>
-      <div data-nav-submenu="" class="nav-text grid grid-rows-[0fr] transition-all duration-300 ease-in-out">
+      <div data-nav-submenu="" class="nav-text grid {{ request()->routeIs('admin.orders.*') ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]' }} transition-all duration-300 ease-in-out">
         <div class="overflow-hidden">
           <div class="mt-0.5 space-y-0.5 pl-9 text-[13px]">
-            <a data-nav="orders" href="orders.html" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Order List</a>
-            <a data-nav="order-detail" href="order-detail.html" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Order Details</a>
-            <a data-nav="add-order" href="add-order.html" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Add Order</a>
-            <a data-nav="edit-order" href="edit-order.html" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Edit Order</a>
+            <a data-nav="orders" href="{{ route('admin.orders.index') }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900 {{ request()->routeIs('admin.orders.index') && !request('payment_method') ? 'font-semibold text-brand-600' : '' }}">All Orders</a>
+            <a data-nav="orders-create" href="{{ route('admin.orders.create') }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900 {{ request()->routeIs('admin.orders.create') ? 'font-semibold text-brand-600' : '' }}">Add Order</a>
+            <a data-nav="orders-cod" href="{{ route('admin.orders.index', ['payment_method' => 'cod']) }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900 {{ request('payment_method') === 'cod' ? 'font-semibold text-brand-600' : '' }}">COD Orders</a>
+            <a data-nav="orders-card" href="{{ route('admin.orders.index', ['payment_method' => 'card']) }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900 {{ request('payment_method') === 'card' ? 'font-semibold text-brand-600' : '' }}">Card (Pay Online) Orders</a>
+            <a data-nav="orders-pickups" href="{{ route('admin.pickups.index') }}" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900 {{ request()->routeIs('admin.pickups.*') ? 'font-semibold text-brand-600' : '' }}">Courier Pickups</a>
           </div>
         </div>
       </div>
     </div>
+
+    <!-- Courier Pickups -->
+    <a data-nav="pickups" href="{{ route('admin.pickups.index') }}" title="Courier Pickups" class="sidebar-link flex items-center gap-3 rounded-base px-2 py-2 text-[14px] {{ request()->routeIs('admin.pickups.*') ? 'bg-brand-50 text-brand-600 font-semibold' : 'text-ink-700 hover:bg-surface-muted' }} transition-colors">
+      <i data-lucide="truck" class="h-[18px] w-[18px] shrink-0 {{ request()->routeIs('admin.pickups.*') ? 'text-brand-600' : 'text-ink-500' }}"></i>
+      <span class="nav-text flex-1">Courier Pickups</span>
+    </a>
 
     <!-- Localization -->
     <div data-nav-group="" data-open="false">
@@ -402,79 +479,87 @@
       <span class="nav-text flex-1">Tax</span>
     </a>
 
-    <!-- Product Review -->
-    <a data-nav="product-reviews" href="product-reviews.html" title="Product Reviews" class="sidebar-link flex items-center gap-3 rounded-base px-2 py-2 text-[14px] text-ink-700 transition-colors hover:bg-surface-muted">
-      <i data-lucide="star" class="h-[18px] w-[18px] shrink-0 text-ink-500"></i>
-      <span class="nav-text flex-1">Product Reviews</span>
-    </a>
-
     <!-- Support Ticket -->
-    <a data-nav="support-tickets" href="support-tickets.html" title="Support Tickets" class="sidebar-link flex items-center gap-3 rounded-base px-2 py-2 text-[14px] text-ink-700 transition-colors hover:bg-surface-muted">
-      <i data-lucide="life-buoy" class="h-[18px] w-[18px] shrink-0 text-ink-500"></i>
-      <span class="nav-text flex-1">Support Tickets</span>
-    </a>
+  
 
     <!-- Settings -->
-    <div data-nav-group="" data-open="false">
-      <button type="button" data-nav-trigger="" title="Settings" class="sidebar-link flex w-full items-center gap-3 rounded-base px-2 py-2 text-[14px] text-ink-700 transition-colors hover:bg-surface-muted" aria-expanded="false">
-        <i data-lucide="settings" class="h-[18px] w-[18px] shrink-0 text-ink-500"></i>
-        <span class="nav-text flex-1 text-left">Settings</span>
+    <div data-nav-group="" data-open="{{ request()->routeIs('admin.settings.*') ? 'true' : 'true' }}">
+      <button type="button" data-nav-trigger="" title="Settings" class="sidebar-link flex w-full items-center gap-3 rounded-base px-2 py-2 text-[14px] text-ink-700 transition-colors hover:bg-surface-muted" aria-expanded="true">
+        <i data-lucide="settings" class="h-[18px] w-[18px] shrink-0 text-brand-600"></i>
+        <span class="nav-text flex-1 text-left font-semibold text-ink-900">Settings</span>
         <i data-lucide="chevron-right" data-nav-chevron="" class="nav-text h-4 w-4 shrink-0 text-ink-400 transition-transform duration-300"></i>
       </button>
-      <div data-nav-submenu="" class="nav-text grid grid-rows-[0fr] transition-all duration-300 ease-in-out">
+      <div data-nav-submenu="" class="nav-text grid grid-rows-[1fr] transition-all duration-300 ease-in-out">
         <div class="overflow-hidden">
           <div class="mt-0.5 space-y-0.5 pl-9 text-[13px]">
-            <a data-nav="settings" href="settings.html" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Store Profile</a>
-            <a data-nav="shipping-settings" href="shipping-settings.html" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Shipping</a>
-            <a data-nav="payment-settings" href="payment-settings.html" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Payments</a>
-            <a data-nav="permission-settings" href="permission-settings.html" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Permissions</a>
-            <a data-nav="notifications" href="notifications.html" class="block rounded-base px-2 py-2 text-ink-500 transition-colors hover:bg-surface-muted hover:text-ink-900">Notifications</a>
+            <a data-nav="shipping-settings" href="{{ route('admin.settings.shipping.index') }}" class="block rounded-base px-2 py-2 {{ request()->routeIs('admin.settings.shipping.*') ? 'font-bold text-brand-600 bg-brand-50' : 'text-ink-500 hover:bg-surface-muted hover:text-ink-900' }} transition-colors">Shipping & Payment Limits</a>
+            <a data-nav="home-story-settings" href="{{ route('admin.settings.home-story.index') }}" class="block rounded-base px-2 py-2 {{ request()->routeIs('admin.settings.home-story.*') ? 'font-bold text-brand-600 bg-brand-50' : 'text-ink-500 hover:bg-surface-muted hover:text-ink-900' }} transition-colors">Home Story Sections</a>
+            <a data-nav="home-brands-settings" href="{{ route('admin.settings.home-brands.index') }}" class="block rounded-base px-2 py-2 {{ request()->routeIs('admin.settings.home-brands.*') ? 'font-bold text-brand-600 bg-brand-50' : 'text-ink-500 hover:bg-surface-muted hover:text-ink-900' }} transition-colors">Brands Section Background</a>
+            <a data-nav="top-banner-settings" href="{{ route('admin.settings.top-banner.index') }}" class="block rounded-base px-2 py-2 {{ request()->routeIs('admin.settings.top-banner.*') ? 'font-bold text-brand-600 bg-brand-50' : 'text-ink-500 hover:bg-surface-muted hover:text-ink-900' }} transition-colors">Top Banner</a>
+            <a data-nav="product-benefits-settings" href="{{ route('admin.settings.product-benefits.index') }}" class="block rounded-base px-2 py-2 {{ request()->routeIs('admin.settings.product-benefits.*') ? 'font-bold text-brand-600 bg-brand-50' : 'text-ink-500 hover:bg-surface-muted hover:text-ink-900' }} transition-colors">Product Benefits</a>
+            <a data-nav="home-popup-settings" href="{{ route('admin.settings.home-popup.index') }}" class="block rounded-base px-2 py-2 {{ request()->routeIs('admin.settings.home-popup.*') ? 'font-bold text-brand-600 bg-brand-50' : 'text-ink-500 hover:bg-surface-muted hover:text-ink-900' }} transition-colors">Home Popup</a>
           </div>
         </div>
       </div>
     </div>
 
     <!-- Reports -->
-    <a data-nav="reports" href="reports.html" title="Reports" class="sidebar-link flex items-center gap-3 rounded-base px-2 py-2 text-[14px] text-ink-700 transition-colors hover:bg-surface-muted">
-      <i data-lucide="bar-chart-3" class="h-[18px] w-[18px] shrink-0 text-ink-500"></i>
-      <span class="nav-text flex-1">Reports</span>
+    <a data-nav="reports" href="{{ route('admin.reports.index') }}" title="Reports & Analytics" class="sidebar-link flex items-center gap-3 rounded-base px-2 py-2 text-[14px] {{ request()->routeIs('admin.reports.*') ? 'font-semibold text-brand-600 bg-surface-muted' : 'text-ink-700 hover:bg-surface-muted' }} transition-colors">
+      <i data-lucide="bar-chart-3" class="h-[18px] w-[18px] shrink-0 {{ request()->routeIs('admin.reports.*') ? 'text-brand-600' : 'text-ink-500' }}"></i>
+      <span class="nav-text flex-1">Reports & Analytics</span>
     </a>
 
     <!-- List Page -->
-    <a data-nav="list-page" href="list-page.html" title="List Page" class="sidebar-link flex items-center gap-3 rounded-base px-2 py-2 text-[14px] text-ink-700 transition-colors hover:bg-surface-muted">
-      <i data-lucide="list" class="h-[18px] w-[18px] shrink-0 text-ink-500"></i>
-      <span class="nav-text flex-1">List Page</span>
-    </a>
+
   </nav>
 
   <!-- User profile -->
+  @php
+    $adminUser = Auth::user();
+    $adminName = $adminUser ? $adminUser->name : 'Administrator';
+    $adminEmail = $adminUser ? $adminUser->email : 'admin@naturesbeauty.lk';
+  @endphp
   <div class="relative border-t border-surface-line p-3">
     <button type="button" data-menu-toggle="user" aria-controls="sidebar-user-menu" aria-expanded="false" aria-haspopup="menu" class="user-switch flex w-full items-center gap-3 rounded-base px-2 py-2 text-left transition-colors hover:bg-surface-muted">
-      <img src="{{ asset('admin-assets/avatars/admin-avatar.svg') }}" alt="Emay Walter" class="h-9 w-9 shrink-0 rounded-full object-cover">
+      <img src="{{ asset('assets/images/nbc/logo-nbc2.png') }}" alt="{{ $adminName }}" class="h-9 w-9 shrink-0 rounded-full object-contain bg-surface-muted p-1 border border-surface-line">
       <span class="user-text min-w-0 flex-1">
-        <span class="block truncate text-[14px] font-semibold text-ink-900">Emay Walter</span>
-        <span class="block truncate text-[12px] text-ink-400"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="9efffaf3f7f0deebf0f7f3ffeceab0f2f1fdfff2">[email&#160;protected]</a></span>
+        <span class="block truncate text-[14px] font-semibold text-ink-900">{{ $adminName }}</span>
+        <span class="block truncate text-[12px] text-ink-400">{{ $adminEmail }}</span>
       </span>
       <i data-lucide="chevrons-up-down" class="user-text h-4 w-4 shrink-0 text-ink-400"></i>
     </button>
 
     <!-- User dropdown -->
-    <div id="sidebar-user-menu" data-menu="user" class="absolute bottom-full left-3 right-3 z-50 mb-2 hidden rounded-card border border-surface-line bg-surface-card p-1.5 shadow-lift" role="menu">
-      <div class="flex items-center gap-3 border-b border-surface-line px-2 pb-3 pt-2">
-        <img src="{{ asset('admin-assets/avatars/admin-avatar.svg') }}" alt="Emay Walter" class="h-9 w-9 rounded-full object-cover">
-        <span class="min-w-0 flex-1"><span class="block truncate text-[14px] font-semibold text-ink-900">Emay Walter</span><span class="block truncate text-[12px] text-ink-400"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="cdaca9a0a4a38db8a3a4a0acbfb9e3a1a2aeaca1">[email&#160;protected]</a></span></span>
+    <div id="sidebar-user-menu" data-menu="user" class="absolute bottom-full left-3 right-3 z-[9999] mb-2 hidden rounded-xl p-2 shadow-2xl" style="background-color: #051a0ef0 !important; border: 1px solid rgba(255, 255, 255, 0.15); backdrop-filter: blur(12px);" role="menu">
+      <div class="flex items-center gap-3 border-b border-white/10 px-3 pb-3 pt-2 bg-white/5 rounded-t-lg">
+        <img src="{{ asset('assets/images/nbc/logo-nbc2.png') }}" alt="{{ $adminName }}" class="h-9 w-9 rounded-full object-contain bg-white p-1 border border-white/20 shrink-0">
+        <span class="min-w-0 flex-1">
+          <span class="block truncate text-[14px] font-bold text-white">{{ $adminName }}</span>
+          <span class="block truncate text-[11px] text-white/70 font-mono">{{ $adminEmail }}</span>
+        </span>
       </div>
-      <div class="space-y-0.5 py-1.5">
-        <a data-nav="integrations" href="integrations.html" role="menuitem" class="flex items-center gap-3 rounded-base px-2 py-2 text-[14px] text-ink-700 transition-colors hover:bg-surface-muted"><i data-lucide="folder" class="h-[18px] w-[18px] text-ink-500"></i> Integrations</a>
-        <a data-nav="history" href="history.html" role="menuitem" class="flex items-center gap-3 rounded-base px-2 py-2 text-[14px] text-ink-700 transition-colors hover:bg-surface-muted"><i data-lucide="history" class="h-[18px] w-[18px] text-ink-500"></i> History</a>
-      </div>
-      <div class="border-t border-surface-line py-1.5">
-        <a data-nav="update-app" href="update-app.html" role="menuitem" class="flex items-center gap-3 rounded-base bg-success-50 px-2 py-2 text-[14px] font-semibold text-success-600 transition-colors hover:bg-success-100">
-          <span class="h-2 w-2 rounded-full bg-success-500"></span> Update App
+      <div class="space-y-1 py-2 px-1">
+        <a href="{{ route('admin.dashboard') }}" role="menuitem" class="flex items-center gap-3 rounded-lg px-2.5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#67af1f]/30">
+          <i data-lucide="layout-dashboard" class="h-4 w-4 text-[#67af1f]"></i> Dashboard
         </a>
-        <a href="{{ route('admin.login') }}" role="menuitem" class="mt-0.5 flex items-center gap-3 rounded-base px-2 py-2 text-[14px] text-ink-700 transition-colors hover:bg-surface-muted"><i data-lucide="log-out" class="h-[18px] w-[18px] text-ink-500"></i> Logout</a>
+        <a href="{{ route('admin.orders.index') }}" role="menuitem" class="flex items-center gap-3 rounded-lg px-2.5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#67af1f]/30">
+          <i data-lucide="shopping-bag" class="h-4 w-4 text-[#67af1f]"></i> Orders
+        </a>
+        <a href="{{ route('admin.products.index') }}" role="menuitem" class="flex items-center gap-3 rounded-lg px-2.5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#67af1f]/30">
+          <i data-lucide="package" class="h-4 w-4 text-[#67af1f]"></i> Products
+        </a>
+        <a href="{{ route('shop') }}" target="_blank" role="menuitem" class="flex items-center gap-3 rounded-lg px-2.5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#67af1f]/30">
+          <i data-lucide="external-link" class="h-4 w-4 text-[#67af1f]"></i> Visit Storefront
+        </a>
       </div>
-      <p class="px-2 pb-1 pt-2 text-[12px] text-ink-400">v1.5.69 • Terms &amp; Conditions</p>
+      <div class="border-t border-white/10 pt-1.5 px-1">
+        <form action="{{ route('admin.logout') }}" method="POST">
+          @csrf
+          <button type="submit" role="menuitem" class="w-full flex items-center gap-3 rounded-lg px-2.5 py-2 text-[13px] font-semibold text-red-300 transition-colors hover:bg-red-500/20 hover:text-white text-left">
+            <i data-lucide="log-out" class="h-4 w-4 text-red-400"></i> Logout
+          </button>
+        </form>
+      </div>
     </div>
   </div>
 </aside>
@@ -487,77 +572,82 @@
         <button type="button" data-sidebar-toggle="" class="mr-3 inline-flex h-10 w-10 items-center justify-center rounded-base border border-surface-line text-ink-700 hover:bg-surface-muted lg:hidden" aria-controls="admin-sidebar" aria-expanded="false" aria-label="Open sidebar">
           <i data-lucide="menu" class="h-5 w-5"></i>
         </button>
-      
-        <a href="{{ route('admin.dashboard') }}" class="absolute left-1/2 -translate-x-1/2 lg:hidden" aria-label="Unimart dashboard">
-          <img src="{{ asset('admin-assets/images/logo/logo.webp') }}" alt="Unimart" width="142" height="32" decoding="async" class="h-7 w-auto dark:hidden">
-          <img src="{{ asset('admin-assets/images/logo/logo-blackbg.webp') }}" alt="Unimart" width="142" height="32" loading="lazy" decoding="async" class="hidden h-7 w-auto dark:block">
+
+        <a href="{{ route('admin.dashboard') }}" class="absolute left-1/2 -translate-x-1/2 lg:hidden" aria-label="Nature's Beauty Creations Admin Dashboard">
+          <img src="{{ asset('assets/images/nbc/logo-nbc2.png') }}" alt="Nature's Beauty Creations" class="h-8 w-auto">
         </a>
-      
-        <form class="hidden w-full max-w-[520px] items-center lg:flex" role="search">
+
+        <form class="hidden w-full max-w-[520px] items-center lg:flex" role="search" action="{{ route('admin.orders.index') }}" method="GET">
           <label for="global-search" class="sr-only">Search dashboard</label>
-          <input id="global-search" type="search" placeholder="Search Unimart .." class="h-10 flex-1 rounded-l-card border border-r-0 border-surface-line bg-surface-body px-5 text-[15px] text-ink-700 placeholder:text-ink-400 focus:border-brand-600">
+          <input id="global-search" type="search" name="search" placeholder="Search orders, customers, or products..." class="h-10 flex-1 rounded-l-card border border-r-0 border-surface-line bg-surface-body px-5 text-[15px] text-ink-700 placeholder:text-ink-400 focus:border-brand-600">
           <button type="submit" class="inline-flex h-10 w-14 items-center justify-center rounded-r-card bg-brand-600 text-white hover:bg-brand-700" aria-label="Submit search">
             <i data-lucide="search" class="h-5 w-5"></i>
           </button>
         </form>
-      
+
         <div class="ml-auto flex items-center gap-2 sm:gap-4">
-          <a href="notifications.html" class="relative inline-flex h-10 w-10 items-center justify-center rounded-full text-ink-700 hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-card" aria-label="Notifications, 4 unread">
-            <i data-lucide="bell" class="h-5 w-5"></i>
-            <span class="absolute right-1 top-1 grid h-5 min-w-5 place-items-center rounded-full bg-danger-500 px-1 text-[11px] font-semibold leading-none text-white">4</span>
-          </a>
-      
           <button type="button" data-theme-toggle="" class="hidden h-10 w-10 items-center justify-center rounded-full text-ink-700 hover:bg-surface-muted sm:inline-flex" aria-label="Toggle quiet mode" aria-pressed="false">
             <i data-lucide="moon" class="h-5 w-5"></i>
           </button>
-      
+
           <div class="relative">
-            <button type="button" data-menu-toggle="topbar-user" class="flex items-center gap-3 rounded-card px-2 py-1.5 hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-card" aria-controls="topbar-user-menu" aria-expanded="false" aria-haspopup="menu" aria-label="Emay Walter Admin - open account menu">
-              <img class="h-10 w-10 rounded-full border border-surface-line object-cover" src="{{ asset('admin-assets/avatars/admin-avatar.svg') }}" alt="Emay Walter">
-              <span class="hidden text-left lg:block">
-                <span class="block text-[15px] font-semibold leading-tight text-ink-900">Emay Walter</span>
-                <span class="flex items-center gap-1 text-[13px] text-ink-500">Admin <i data-lucide="chevron-down" class="h-3.5 w-3.5"></i></span>
+            <button type="button" data-menu-toggle="topbar-user" class="flex items-center gap-3 rounded-card px-2.5 py-1.5 transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600" aria-controls="topbar-user-menu" aria-expanded="false" aria-haspopup="menu" aria-label="{{ $adminName }} Admin - open account menu">
+              <img class="h-10 w-10 rounded-full border border-surface-line object-contain bg-surface-muted p-1 pointer-events-none" src="{{ asset('assets/images/nbc/logo-nbc2.png') }}" alt="{{ $adminName }}">
+              <span class="hidden text-left lg:block pointer-events-none">
+                <span class="block text-[14px] font-semibold leading-tight text-ink-900">{{ $adminName }}</span>
+                <span class="flex items-center gap-1 text-[12px] text-ink-500">Admin <i data-lucide="chevron-down" class="h-3.5 w-3.5"></i></span>
               </span>
             </button>
-      
-            <div id="topbar-user-menu" data-menu="topbar-user" class="absolute right-0 top-full z-50 mt-2 hidden w-64 rounded-card border border-surface-line bg-surface-card p-1.5 shadow-lift" role="menu">
-              <div class="flex items-center gap-3 border-b border-surface-line px-2 pb-3 pt-2">
-                <img src="{{ asset('admin-assets/avatars/admin-avatar.svg') }}" alt="Emay Walter" class="h-9 w-9 rounded-full object-cover">
+
+            <div id="topbar-user-menu" data-menu="topbar-user" class="absolute right-0 top-full z-[9999] mt-2 hidden w-64 rounded-xl p-2 shadow-2xl" style="background-color: #051a0ef0 !important; border: 1px solid rgba(255, 255, 255, 0.15); backdrop-filter: blur(12px);" role="menu">
+              <div class="flex items-center gap-3 border-b border-white/10 px-3 pb-3 pt-2 bg-white/5 rounded-t-lg">
+                <img src="{{ asset('assets/images/nbc/logo-nbc2.png') }}" alt="{{ $adminName }}" class="h-9 w-9 rounded-full object-contain bg-white p-1 border border-white/20 shrink-0">
                 <span class="min-w-0 flex-1">
-                  <span class="block truncate text-[14px] font-semibold text-ink-900">Emay Walter</span>
-                  <span class="block truncate text-[12px] text-ink-400"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="3b5a5f5652557b4e5552565a494f155754585a57">[email&#160;protected]</a></span>
+                  <span class="block truncate text-[14px] font-bold text-white">{{ $adminName }}</span>
+                  <span class="block truncate text-[11px] text-white/70 font-mono">{{ $adminEmail }}</span>
                 </span>
               </div>
-              <div class="space-y-0.5 py-1.5">
-                <a href="settings.html" role="menuitem" class="flex items-center gap-3 rounded-base px-2 py-2 text-[14px] text-ink-700 transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"><i data-lucide="settings" class="h-[18px] w-[18px] text-ink-500"></i> Profile Setting</a>
-                <a href="notifications.html" role="menuitem" class="flex items-center gap-3 rounded-base px-2 py-2 text-[14px] text-ink-700 transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"><i data-lucide="bell" class="h-[18px] w-[18px] text-ink-500"></i> Notifications</a>
-                <a href="history.html" role="menuitem" class="flex items-center gap-3 rounded-base px-2 py-2 text-[14px] text-ink-700 transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"><i data-lucide="history" class="h-[18px] w-[18px] text-ink-500"></i> History</a>
-              </div>
-              <div class="border-t border-surface-line py-1.5">
-                <a href="update-app.html" role="menuitem" class="flex items-center gap-3 rounded-base bg-success-50 px-2 py-2 text-[14px] font-semibold text-success-600 transition-colors hover:bg-success-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600">
-                  <span class="h-2 w-2 rounded-full bg-success-500"></span> Update App
+              <div class="space-y-1 py-2 px-1">
+                <a href="{{ route('admin.dashboard') }}" role="menuitem" class="flex items-center gap-3 rounded-lg px-2.5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#67af1f]/30">
+                  <i data-lucide="layout-dashboard" class="h-4 w-4 text-[#67af1f]"></i> Dashboard
                 </a>
-                <a href="{{ route('admin.login') }}" role="menuitem" class="mt-0.5 flex items-center gap-3 rounded-base px-2 py-2 text-[14px] text-ink-700 transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"><i data-lucide="log-out" class="h-[18px] w-[18px] text-ink-500"></i> Logout</a>
+                <a href="{{ route('admin.orders.index') }}" role="menuitem" class="flex items-center gap-3 rounded-lg px-2.5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#67af1f]/30">
+                  <i data-lucide="shopping-bag" class="h-4 w-4 text-[#67af1f]"></i> Orders
+                </a>
+                <a href="{{ route('admin.products.index') }}" role="menuitem" class="flex items-center gap-3 rounded-lg px-2.5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#67af1f]/30">
+                  <i data-lucide="package" class="h-4 w-4 text-[#67af1f]"></i> Products
+                </a>
+                <a href="{{ route('shop') }}" target="_blank" role="menuitem" class="flex items-center gap-3 rounded-lg px-2.5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#67af1f]/30">
+                  <i data-lucide="external-link" class="h-4 w-4 text-[#67af1f]"></i> Visit Storefront
+                </a>
+              </div>
+              <div class="border-t border-white/10 pt-1.5 px-1">
+                <form action="{{ route('admin.logout') }}" method="POST">
+                  @csrf
+                  <button type="submit" role="menuitem" class="w-full flex items-center gap-3 rounded-lg px-2.5 py-2 text-[13px] font-semibold text-red-300 transition-colors hover:bg-red-500/20 hover:text-white text-left">
+                    <i data-lucide="log-out" class="h-4 w-4 text-red-400"></i> Logout
+                  </button>
+                </form>
               </div>
             </div>
           </div>
         </div>
       </header>
 
-      
+
 
 @yield('content')
 
 
 
       <footer class="border-t border-surface-line bg-surface-card px-4 py-4 text-center text-[13px] text-ink-500 lg:px-6">
-        Copyright 2026 - Unimart Admin HTML template
+        Copyright 2026 - NBC IT
       </footer>
     </div>
 
     <div data-modal="add-product" class="fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="add-product-title">
       <div data-modal-backdrop="" class="absolute inset-0 bg-ink-900/50 opacity-0 transition-opacity duration-300"></div>
-    
+
       <div data-modal-panel="" class="relative w-full max-w-lg scale-95 rounded-card bg-surface-card opacity-0 shadow-lift transition-all duration-300">
         <div class="flex items-center justify-between border-b border-surface-line px-6 py-4">
           <div class="flex items-center gap-3">
@@ -573,7 +663,7 @@
             <i data-lucide="x" class="h-4 w-4"></i>
           </button>
         </div>
-    
+
         <form class="grid gap-4 px-6 py-5 sm:grid-cols-2" data-add-product-form="">
           <label class="block sm:col-span-2">
             <span class="text-[13px] font-semibold text-ink-700">Product name</span>
@@ -605,7 +695,7 @@
             </select>
           </label>
         </form>
-    
+
         <div class="flex items-center justify-end gap-2 border-t border-surface-line px-6 py-4">
           <button type="button" data-modal-close="" class="h-11 rounded-base border border-surface-line px-4 text-[14px] font-semibold text-ink-700 transition-colors hover:bg-surface-muted">
             Cancel
@@ -618,6 +708,13 @@
       </div>
     </div>
 
-  <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script type="module" src="../beacon.min.js/v4513226cdae34746b4dedf0b4dfa099e1781791509496" integrity="sha512-ZE9pZaUXND66v380QUtch/5sE9tPFh2zg45pR2PB0CVkCtOREv2AJKkSidISWkysEuQ0EH8faUU5du78bx87UQ==" data-cf-beacon='{"version":"2024.11.0","token":"4a64ee10db7a4427ba649e901229556e","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", function() {
+        if (window.lucide) {
+          lucide.createIcons();
+        }
+      });
+    </script>
 </body>
 </html>

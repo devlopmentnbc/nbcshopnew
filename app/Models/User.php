@@ -20,8 +20,16 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'name',
+        'first_name',
+        'last_name',
+        'phone',
         'email',
+        'google_id',
+        'avatar',
         'password',
+        'accepts_privacy',
+        'newsletter',
+        'special_offers',
         'is_admin',
     ];
 
@@ -45,7 +53,25 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'accepts_privacy' => 'boolean',
+            'newsletter' => 'boolean',
+            'special_offers' => 'boolean',
             'is_admin' => 'boolean',
         ];
+    }
+
+    public function wishlists()
+    {
+        return $this->hasMany(Wishlist::class);
+    }
+
+    public function orders()
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    public function reviews()
+    {
+        return $this->hasMany(Review::class);
     }
 }
