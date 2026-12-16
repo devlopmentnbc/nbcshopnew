@@ -1,0 +1,23 @@
+NBC shopping assistant
+Run php artisan serve. Open the storefront and click Chat with us.
+CHATBOT_ENABLED defaults to true locally. Checkout and payment pages exclude the widget.
+
+Try Skin care, Ingredients, What is its price?, Products under Rs. 2,000 (LKR session),
+Compare A with B (two unique catalog names), My orders and Customer care.
+The displayed currency follows the store session. Product text stays in its original language.
+The browser remembers up to 40 messages and the last five product IDs until clear,
+language change, reload, navigation or 30 minutes of inactivity. No saved transcripts.
+Private order status uses authenticated user ID only. Guests should contact customer care.
+FAQ answers in config/chatbot.php need company approval in both languages.
+Support links come from the storefront footer. Confirm them before launch.
+
+Optional AI summaries
+In local .env set OPENAI_API_KEY, OPENAI_MODEL and CHATBOT_AI_ENABLED=true.
+Run php artisan config:clear after changes. Keep credentials out of Git.
+Only bounded public catalog facts are sent to the Responses API with store=false.
+No raw customer question or order record is sent. Local logic selects products.
+This is not unrestricted AI conversation. If disabled or unavailable, cards still work.
+Limits: 10 messages/minute/IP and a shared 100 AI attempts/hour via Laravel cache.
+Use a shared production cache and agree a budget before enabling. This is not a dollar cap.
+Run php artisan test --filter=ChatbotTest for isolated database and simulated API tests.
+Check live output, Sinhala wording, stock accuracy and mobile keyboards before launch.

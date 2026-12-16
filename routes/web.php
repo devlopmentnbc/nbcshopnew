@@ -23,6 +23,9 @@ use App\Http\Controllers\ProductDetailsController;
 use App\Http\Controllers\ProductReviewController;
 
 // Public Front-End Routes
+Route::post('/chatbot/messages', [\App\Http\Controllers\ChatbotController::class, 'store'])
+    ->middleware('throttle:chatbot')->name('chatbot.messages');
+
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/shop', [ShopController::class, 'index'])->name('shop');
