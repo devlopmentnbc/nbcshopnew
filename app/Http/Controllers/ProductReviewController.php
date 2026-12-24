@@ -13,7 +13,7 @@ class ProductReviewController extends Controller
         $validated = $request->validate([
             'rating' => ['required', 'integer', 'between:1,5'],
             'title' => ['nullable', 'string', 'max:120'],
-            'comment' => ['required', 'string', 'max:2000'],
+            'comment' => ['nullable', 'string', 'max:2000'],
         ]);
 
         $product->reviews()->updateOrCreate(

@@ -36,7 +36,7 @@ class Review extends Model
      */
     public function getDisplayNameAttribute(): string
     {
-        return $this->reviewer_name ?: ($this->user?->name ?? 'NBC customer');
+        return $this->reviewer_name ?: ($this->user?->name ?? 'Customer');
     }
 
     public function isManual(): bool

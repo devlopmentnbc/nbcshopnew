@@ -48,7 +48,7 @@
                     <article class="nbc-product-review">
                         <div class="nbc-product-review__heading">
                             <div>
-                                <strong>{{ $review->user?->name ?? 'NBC customer' }}</strong>
+                                <strong>{{ $review->display_name }}</strong>
                                 <span>{{ $review->created_at->format('d M Y') }}</span>
                             </div>
                             <span aria-label="{{ $review->rating }} out of 5 stars">
@@ -60,7 +60,9 @@
                         @if ($review->title)
                             <h3>{{ $review->title }}</h3>
                         @endif
-                        <p>{{ $review->comment }}</p>
+                        @if (filled($review->comment))
+                            <p>{{ $review->comment }}</p>
+                        @endif
                     </article>
                 @empty
                     <p class="nbc-product-reviews__empty">There are no reviews yet. Be the first to review this product.</p>
@@ -89,7 +91,7 @@
                     </div>
                     <div class="nbc-product-review-form__field">
                         <label for="review-comment">Your Review</label>
-                        <textarea id="review-comment" name="comment" maxlength="2000" required
+                        <textarea id="review-comment" name="comment" maxlength="2000"
                             placeholder="Your comment about this product">{{ old('comment') }}</textarea>
                     </div>
                     @if ($errors->hasAny(['rating', 'title', 'comment']))

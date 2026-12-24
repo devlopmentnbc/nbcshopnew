@@ -79,7 +79,7 @@
                                 @if ($review->title)
                                     <span class="block font-semibold text-ink-900">{{ $review->title }}</span>
                                 @endif
-                                <span class="block text-ink-500">{{ \Illuminate\Support\Str::limit($review->comment, 140) }}</span>
+                                <span class="block text-ink-500">{{ \Illuminate\Support\Str::limit($review->comment ?? "", 140) }}</span>
                             </td>
                             <td class="py-4 pr-4 whitespace-nowrap text-ink-500">{{ $review->created_at->format('d M Y') }}</td>
                             <td class="py-4 pr-4 text-right">

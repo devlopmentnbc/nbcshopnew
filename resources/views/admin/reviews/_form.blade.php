@@ -58,8 +58,8 @@
 
 <!-- Comment -->
 <div>
-    <label for="comment" class="block text-[14px] font-semibold text-ink-900 mb-2">Review <span class="text-danger-500">*</span></label>
-    <textarea name="comment" id="comment" rows="5" maxlength="2000" required class="w-full rounded-base border border-surface-line bg-surface-body px-4 py-3 text-[14px] text-ink-900 focus:border-brand-600 focus:outline-none @error('comment') border-danger-500 @enderror">{{ old('comment', $review?->comment) }}</textarea>
+    <label for="comment" class="block text-[14px] font-semibold text-ink-900 mb-2">Review <span class="text-ink-400 font-normal">(optional)</span></label>
+    <textarea name="comment" id="comment" rows="5" maxlength="2000" class="w-full rounded-base border border-surface-line bg-surface-body px-4 py-3 text-[14px] text-ink-900 focus:border-brand-600 focus:outline-none @error('comment') border-danger-500 @enderror">{{ old('comment', $review?->comment) }}</textarea>
     @error('comment')
         <p class="mt-1.5 text-[13px] text-danger-500">{{ $message }}</p>
     @enderror

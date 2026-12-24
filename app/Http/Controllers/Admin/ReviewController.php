@@ -58,7 +58,7 @@ class ReviewController extends Controller
             'reviewer_name' => $validated['reviewer_name'],
             'rating' => $validated['rating'],
             'title' => $validated['title'] ?? null,
-            'comment' => $validated['comment'],
+            'comment' => $validated['comment'] ?? null,
         ]);
         $this->applyReviewDate($review, $validated['review_date'] ?? null);
         $review->save();
@@ -82,7 +82,7 @@ class ReviewController extends Controller
             'product_id' => $validated['product_id'],
             'rating' => $validated['rating'],
             'title' => $validated['title'] ?? null,
-            'comment' => $validated['comment'],
+            'comment' => $validated['comment'] ?? null,
         ]);
 
         // Customer reviews keep their account name; only manual ones carry a reviewer name.
@@ -110,7 +110,7 @@ class ReviewController extends Controller
             'reviewer_name' => [$requiresName ? 'required' : 'nullable', 'string', 'max:120'],
             'rating' => ['required', 'integer', 'between:1,5'],
             'title' => ['nullable', 'string', 'max:120'],
-            'comment' => ['required', 'string', 'max:2000'],
+            'comment' => ['nullable', 'string', 'max:2000'],
             'review_date' => ['nullable', 'date', 'before_or_equal:today'],
         ]);
     }

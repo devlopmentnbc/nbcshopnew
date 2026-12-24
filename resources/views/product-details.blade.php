@@ -1761,7 +1761,9 @@
                                             @if ($review->title)
                                                 <h3>{{ $review->title }}</h3>
                                             @endif
-                                            <p>{{ $review->comment }}</p>
+                                            @if (filled($review->comment))
+                                                <p>{{ $review->comment }}</p>
+                                            @endif
                                         </article>
                                     @empty
                                         <p class="nbc-product-reviews__empty">There are no reviews yet. Be the first to review this product.</p>
@@ -1790,7 +1792,7 @@
                                             </div>
                                             <div class="col-12 mb--16">
                                                 <label for="review-comment">Your review</label>
-                                                <textarea id="review-comment" name="comment" maxlength="2000" required
+                                                <textarea id="review-comment" name="comment" maxlength="2000"
                                                     placeholder="Tell others about this product">{{ old('comment') }}</textarea>
                                             </div>
                                         </div>
