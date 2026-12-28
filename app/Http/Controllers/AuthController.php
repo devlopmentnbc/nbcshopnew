@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\NewsletterSubscription;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -60,26 +62,37 @@ class AuthController extends Controller
             'special_offers' => ['nullable', 'boolean'],
         ]);
 
-        $user = User::create([
-            'name' => trim($validated['first_name'].' '.$validated['last_name']),
-            'first_name' => $validated['first_name'],
-            'last_name' => $validated['last_name'],
-            'phone' => $validated['phone'] ?? null,
-            'email' => $validated['email'],
-            'password' => $validated['password'],
-            'accepts_privacy' => true,
-            'newsletter' => $request->boolean('newsletter'),
-            'special_offers' => $request->boolean('special_offers'),
-        ]);
+        [$user, $subscription] = DB::transaction(function () use ($validated, $request) {
+            $user = User::create([
+                'name' => trim($validated['first_name'].' '.$validated['last_name']),
+                'first_name' => $validated['first_name'],
+                'last_name' => $validated['last_name'],
+                'phone' => $validated['phone'] ?? null,
+                'email' => $validated['email'],
+                'password' => $validated['password'],
+                'accepts_privacy' => true,
+                'newsletter' => $request->boolean('newsletter'),
+                'special_offers' => $request->boolean('special_offers'),
+            ]);
+
+            return [$user, $user->newsletter ? NewsletterSubscription::subscribe($user->email) : null];
+        });
 
         Auth::login($user);
         $request->session()->regenerate();
 
-        if ($request->wantsJson()) {
-            return response()->json(['success' => true, 'redirect' => route('home'), 'message' => 'Your account was created successfully.']);
+        $message = 'Your account was created successfully.';
+        if ($subscription) {
+            $message .= ' '.$subscription->confirmationMessage();
         }
 
-        return redirect()->route('home')->with('success', 'Your account was created successfully.');
+        if ($request->wantsJson()) {
+            return response()->json(['success' => true, 'redirect' => route('home'), 'message' => $message]);
+        }
+
+        $response = redirect()->route('home')->with('success', $message);
+
+        return $subscription ? $response->with('registration_notice', $message) : $response;
     }
 
     /**

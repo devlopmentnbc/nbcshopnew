@@ -50,16 +50,18 @@
             </div>
 
             <div class="nbc-footer__column">
-                <section class="nbc-footer__newsletter">
+                <section class="nbc-footer__newsletter" id="newsletter">
                     <div class="nbc-footer__newsletter-icon"><i class="fa-regular fa-envelope"></i></div>
                     <h2>Join Our Newsletter</h2>
                     <p>Sign up to receive new product updates, exclusive discounts, tips &amp; more.</p>
-                    <form action="#" method="post">
+                    <form action="{{ route('newsletter.subscribe') }}" method="post">
                         @csrf
                         <label class="visually-hidden" for="nbcFooterEmail">Email address</label>
-                        <input id="nbcFooterEmail" type="email" name="email" placeholder="Enter Your Email" required>
+                        <input id="nbcFooterEmail" type="email" name="email" placeholder="Enter Your Email"
+                            autocomplete="email" maxlength="255" aria-describedby="newsletterStatus" required>
                         <button type="submit" aria-label="Subscribe"><i class="fa-regular fa-paper-plane"></i></button>
                     </form>
+                    <div id="newsletterStatus" role="status" class="mt-2">{{ $errors->newsletter->first('email') ?: session('newsletter_message') }}</div>
                 </section>
                 <section class="nbc-footer__group nbc-footer__information">
                     <h2>Information</h2>
@@ -91,3 +93,34 @@
         <p>Copyright &copy; <span class="copyright-year">2026</span> NBC. All Rights Reserved.</p>
     </div>
 </footer>
+<script>
+    document.querySelector('#newsletter form').addEventListener('submit', async function (event) {
+        event.preventDefault();
+        const button = this.querySelector('button');
+        const status = document.getElementById('newsletterStatus');
+        button.disabled = true;
+        status.textContent = 'Subscribing…';
+        try {
+            const response = await fetch(this.action, {
+                method: 'POST',
+                headers: { Accept: 'application/json' },
+                body: new FormData(this)
+            });
+            if (response.status === 429) {
+                status.textContent = 'Too many attempts. Please try again in a minute.';
+                return;
+            }
+            if (response.status === 422) {
+                status.textContent = 'Please enter a valid email address.';
+                return;
+            }
+            if (!response.ok) throw new Error();
+            status.textContent = (await response.json()).message;
+            this.reset();
+        } catch {
+            status.textContent = 'We couldn’t confirm your subscription. Please refresh and try again.';
+        } finally {
+            button.disabled = false;
+        }
+    });
+</script>

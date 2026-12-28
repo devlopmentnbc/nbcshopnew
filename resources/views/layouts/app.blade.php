@@ -516,6 +516,9 @@
     </div>
 
     <main class="nbc-page-content">
+        @if (session('registration_notice'))
+            <div class="container alert alert-success" role="status">{{ session('registration_notice') }}</div>
+        @endif
         @yield('content')
     </main>
 
