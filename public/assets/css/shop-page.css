@@ -544,3 +544,57 @@ button[aria-expanded="false"] .filter-collapse-icon {
 button[aria-expanded="true"] .filter-collapse-icon {
     transform: rotate(0deg);
 }
+
+@media (max-width: 767.98px) {
+    .shop-filter-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .shop-filter-tags a {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        max-width: 100%;
+        min-height: 36px;
+        margin-top: 10px;
+        padding: 6px 12px;
+        border-radius: 20px;
+        background: #edf5ef;
+        color: #113a32;
+        font-size: 13px;
+        line-height: 1.4;
+    }
+
+    .shop-filter-tags span {
+        overflow-wrap: anywhere;
+    }
+
+    .shop-results-bar #shop-sort {
+        padding-right: 28px !important;
+    }
+
+    .nbc-shop-product-grid .rbt-product-card {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+
+    .nbc-shop-product-grid .rbt-card-body,
+    .nbc-shop-product-grid .rbt-card-top-content {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+    }
+
+    .nbc-shop-product-grid .rbt-card-img,
+    .nbc-shop-product-grid .rbt-card-footer {
+        flex-shrink: 0;
+    }
+
+    .nbc-shop-product-grid .rbt-card-body .pricing-part {
+        margin-top: auto;
+        padding-top: 4px;
+    }
+}

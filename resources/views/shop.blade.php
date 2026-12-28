@@ -101,7 +101,7 @@
                             </div>
 
                             <!-- Brands Filter -->
-                            <div class="mb-4 border-bottom pb-3">
+                            <div class="mb-md-4 border-bottom pb-3">
                                 <button type="button"
                                     class="btn p-0 w-100 d-flex align-items-center justify-content-between text-dark text-decoration-none shadow-none border-0 bg-transparent mb-1"
                                     data-bs-toggle="collapse" data-bs-target="#brandsFilterCollapse"
@@ -131,7 +131,24 @@
                             </div>
 
                             @if ($filters)
-                                <div class="pt-2">
+                                @php
+                                    $tags = array_filter([
+                                        'category' => $subCategory?->name ?? $activeCategory?->name,
+                                        'brand' => $brand?->name,
+                                        'search' => $filters['search'] ?? null,
+                                    ], fn ($label) => $label !== null);
+                                @endphp
+                                <div class="shop-filter-tags d-md-none">
+                                    @foreach ($tags as $key => $label)
+                                        @php($remove = $key === 'category' ? ['category', 'sub_category'] : [$key])
+                                        <a href="{{ \App\Support\Catalog::listingUrl(\Illuminate\Support\Arr::except($filters, $remove)) }}"
+                                            aria-label="Remove {{ $key }} filter {{ $label }}">
+                                            <span>{{ $label }}</span>
+                                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                        </a>
+                                    @endforeach
+                                </div>
+                                <div class="pt-2 {{ count($tags) < 2 ? 'd-none d-md-block' : '' }}">
                                     <a href="{{ route('shop') }}" class="btn btn-outline-danger btn-sm w-100 rounded-12">
                                         <i class="fa-regular fa-xmark me-1"></i> Clear All Filters
                                     </a>
@@ -139,6 +156,16 @@
                             @endif
 
                         </form>
+                        <script>
+                            if (window.matchMedia('(max-width: 767.98px)').matches) {
+                                document.querySelectorAll('#shop-filter-form .collapse.show').forEach(panel => {
+                                    panel.classList.remove('show');
+                                    const toggle = document.querySelector('[aria-controls="' + panel.id + '"]');
+                                    toggle.classList.add('collapsed');
+                                    toggle.setAttribute('aria-expanded', 'false');
+                                });
+                            }
+                        </script>
                     </div>
                 </div>
 
@@ -146,20 +173,20 @@
                 <div class="col-lg-9 col-md-8">
                     <!-- Sorting & Top Bar -->
                     <div class="card border-0 shadow-sm rounded-16 p-3 bg-white mb-4">
-                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                        <div class="shop-results-bar d-flex flex-wrap align-items-center justify-content-between gap-2 gap-md-3">
                             <div class="text-muted" style="font-size: 12px;">
-                                Showing <span
+                                <span class="d-none d-md-inline">Showing</span> <span
                                     class="fw-bold text-dark">{{ $products->firstItem() ?? 0 }}–{{ $products->lastItem() ?? 0 }}</span>
                                 of <span class="fw-bold text-dark">{{ $products->total() }}</span> products
                             </div>
 
                             <div class="d-flex align-items-center gap-2">
-                                <label class="fw-bold text-dark mb-0 me-1" style="font-size: 12px;">Sort By:</label>
+                                <label for="shop-sort" class="fw-bold text-dark mb-0 me-1 d-none d-sm-block" style="font-size: 12px;">Sort By:</label>
                                 <form method="GET" action="{{ url()->current() }}" class="m-0" id="sort-form">
                                     @foreach (request()->except(['sort', 'page']) as $k => $v)
                                         <input type="hidden" name="{{ $k }}" value="{{ $v }}">
                                     @endforeach
-                                    <select name="sort" class="form-select form-select-sm rounded-12 py-1 ps-3 pe-4"
+                                    <select id="shop-sort" name="sort" aria-label="Sort by" class="form-select form-select-sm rounded-12 py-1 ps-3 pe-4"
                                         style="font-size: 12px; cursor: pointer;"
                                         onchange="document.getElementById('sort-form').submit()">
                                         <option value="latest" {{ request('sort') == 'latest' ? 'selected' : '' }}>Latest
