@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\NewsletterSubscriptionController;
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\AttributeController;
@@ -57,6 +58,9 @@ Route::post('/checkout/calculate-shipping', [CheckoutController::class, 'calcula
 Route::get('/checkout/success/{orderNumber}', [CheckoutController::class, 'success'])->name('checkout.success');
 Route::post('/checkout/upload-slip/{orderNumber}', [CheckoutController::class, 'customerUploadSlip'])->name('checkout.upload_slip');
 
+Route::post('/newsletter/subscribe', [NewsletterSubscriptionController::class, 'store'])
+    ->middleware('throttle:10,1')->name('newsletter.subscribe');
+
 // Customer Authentication Routes
 Route::get('/login', [AuthController::class, 'showCustomerLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'customerLogin'])->name('login.submit');
@@ -102,6 +106,7 @@ Route::post('/api/citypak/webhook', [CitypakWebhookController::class, 'handlePus
 Route::middleware([AdminMiddleware::class])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index']);
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/newsletter', [NewsletterSubscriptionController::class, 'index'])->name('newsletter.index');
 
     Route::resource('brands', BrandController::class);
     Route::resource('banners', BannerController::class);

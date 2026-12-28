@@ -372,6 +372,11 @@
       </div>
     </div>
 
+    <a data-nav="newsletter" href="{{ route('admin.newsletter.index') }}" title="Newsletter Subscribers" class="sidebar-link flex items-center gap-3 rounded-base px-2 py-2 text-[14px] {{ request()->routeIs('admin.newsletter.*') ? 'bg-brand-50 text-brand-600 font-semibold' : 'text-ink-700 hover:bg-surface-muted' }} transition-colors">
+      <i data-lucide="mail" class="h-[18px] w-[18px] shrink-0"></i>
+      <span class="nav-text flex-1">Newsletter Subscribers</span>
+    </a>
+
     <!-- Users -->
     <div data-nav-group="" data-open="false">
       <button type="button" data-nav-trigger="" title="Users" class="sidebar-link flex w-full items-center gap-3 rounded-base px-2 py-2 text-[14px] text-ink-700 transition-colors hover:bg-surface-muted" aria-expanded="false">
