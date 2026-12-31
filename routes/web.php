@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\AttributeController;
@@ -24,6 +25,11 @@ use App\Http\Controllers\ProductReviewController;
 
 // Public Front-End Routes
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::prefix('mobile/v1')->group(function () {
+    Route::get('home', [HomeController::class, 'mobile']);
+    Route::post('checkout', [CheckoutController::class, 'store'])->name('mobile.checkout')->block(30, 10);
+    Route::get('orders/{orderNumber}', [CheckoutController::class, 'mobileStatus']);
+});
 
 Route::get('/shop', [ShopController::class, 'index'])->name('shop');
 Route::get('/categories', [CategoryListController::class, 'index'])->name('categories');
@@ -34,7 +40,6 @@ Route::get('/product-details/{slug?}', [ProductDetailsController::class, 'show']
     ->name('product.details');
 
 use App\Http\Controllers\CartController;
-use App\Http\Controllers\CheckoutController;
 
 // Public Cart Routes (7-Day Session Cart)
 Route::get('/cart/items', [CartController::class, 'getCart'])->name('cart.items');

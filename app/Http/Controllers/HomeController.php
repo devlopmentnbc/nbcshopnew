@@ -8,12 +8,77 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\Promotion;
 use App\Support\HomeStorySections;
+use App\Support\TopBanner;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class HomeController extends Controller
 {
     public function index(): View
+    {
+        return view('home', $this->homeData());
+    }
+
+    public function mobile()
+    {
+        session(['currency' => 'LKR', 'country_code' => 'LK']);
+        $data = $this->homeData();
+        $announcement = TopBanner::get();
+        $promotion = $data['featuredPromotion'];
+        $products = fn ($items) => $items->map(fn ($item) => [
+            'id' => $item->id,
+            'name' => $item->name,
+            'brand' => $item->brand?->name,
+            'image' => $item->image ? asset($item->image) : null,
+            'pricing' => $item->pricingSummary(),
+            'rating' => (float) $item->reviews_avg_rating,
+            'reviews' => (int) $item->reviews_count,
+            'link' => $item->url(),
+        ])->values();
+
+        return response()->json([
+            'csrf' => csrf_token(),
+            'announcement' => $announcement['enabled'] ? [
+                ...array_intersect_key($announcement, array_flip(['text', 'button_text', 'color_start', 'color_end', 'text_color'])),
+                'link' => TopBanner::linkUrl($announcement),
+            ] : null,
+            'promotion' => $promotion ? [
+                'title' => $promotion->name,
+                'eyebrow' => $promotion->promotion_label,
+                'description' => $promotion->description,
+                'image_url' => $promotion->image ? asset($promotion->image) : null,
+                'button_url' => $data['featuredPromotionUrl'],
+                'button_text' => 'Shop Now',
+            ] : null,
+            'stories' => collect($data['storySections'])->map(fn ($story) => $story['enabled']
+                ? array_intersect_key($story, array_flip([
+                    'title', 'title_highlight', 'eyebrow', 'description', 'button_text', 'button_url',
+                    'media_type', 'image_url', 'image_alt', 'youtube_url', 'video_url',
+                ])) : null),
+            'categories' => collect($data['categories'])->map(fn ($category) => [
+                'name' => $category->name,
+                'image' => $category->image ? asset($category->image) : null,
+                'link' => $category->url(),
+            ])->values(),
+            'brands_background' => $data['brandsBackgroundUrl'],
+            'banners' => $data['banners']->map(fn ($banner) => [
+                'image' => asset($banner->mobile_image ?: $banner->web_image),
+                'title' => $banner->title,
+                'link' => $banner->link,
+            ]),
+            'brands' => $data['brands']->map(fn ($brand) => [
+                'slug' => $brand->slug,
+                'name' => $brand->name,
+                'image' => $brand->image ? asset($brand->image) : null,
+                'link' => $brand->url(),
+            ]),
+            'new' => $products($data['newArrivals']),
+            'sale' => $products($data['saleProducts']),
+            'best' => $products($data['bestSellers']),
+        ])->header('Cache-Control', 'private, no-store');
+    }
+
+    private function homeData(): array
     {
         $banners = Banner::where('status', true)
             ->orderBy('sort_order')
@@ -76,7 +141,7 @@ class HomeController extends Controller
 
         $categories = \App\Support\Catalog::menu()['categories'];
 
-        return view('home', [
+        return [
             'storySections' => HomeStorySections::forHome(),
             'banners' => $banners,
             'bestSellers' => $bestSellers,
@@ -89,7 +154,7 @@ class HomeController extends Controller
             'brands' => $brands,
             'brandsBackgroundUrl' => \App\Http\Controllers\Admin\HomeBrandsSettingController::backgroundUrl(),
             'categories' => $categories,
-        ]);
+        ];
     }
 
 

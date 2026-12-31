@@ -206,12 +206,42 @@ class CheckoutController extends Controller
      */
     public function store(Request $request, ShippingService $shippingService)
     {
+        $mobile = $request->routeIs('mobile.checkout');
+        if ($mobile) {
+            $request->validate([
+                'attempt' => 'required|uuid',
+                'billing_country' => 'required|in:Sri Lanka',
+                'delivery_same_as_billing' => 'required|boolean|accepted',
+                'expected_total' => 'required|numeric|min:0',
+                'payment_slip' => 'prohibited',
+            ]);
+            $previous = session('mobile_order');
+            if ($previous && $previous['attempt'] === $request->attempt) {
+                return $this->mobileStatus($previous['number']);
+            }
+            session(['currency' => 'LKR']);
+        }
         $cart = $this->getValidCart();
 
         if (empty($cart)) {
+            if ($mobile) {
+                return response()->json(['message' => 'Your cart is empty.'], 422);
+            }
             return redirect()->route('shop')->with('error', 'Your cart is empty.');
         }
 
+        if ($mobile) {
+            $products = \App\Models\Product::with('attributeValues')
+                ->where('status', true)->whereIn('id', array_column($cart, 'product_id'))->get()->keyBy('id');
+            foreach ($cart as $item) {
+                $variant = $products->get($item['product_id'])?->attributeValues
+                    ->firstWhere('id', $item['attribute_value_id']);
+                $price = $variant ? (float) ($variant->pivot->sale_price_lkr ?: $variant->pivot->price_lkr) : 0;
+                if ($price <= 0 || $price !== (float) $item['price_lkr'] || $item['quantity'] > $variant->pivot->stock) {
+                    return response()->json(['message' => 'Price or stock changed. Remove the item and add it again.'], 409);
+                }
+            }
+        }
         $sameAsBilling = $request->boolean('delivery_same_as_billing');
         $deliveryCountry = $sameAsBilling ? $request->input('billing_country', 'Sri Lanka') : $request->input('delivery_country', 'Sri Lanka');
         $deliveryCity = $sameAsBilling ? $request->input('billing_city', '') : $request->input('delivery_city', '');
@@ -231,6 +261,9 @@ class CheckoutController extends Controller
         );
 
         $orderTotal = $subtotal + $shippingFee;
+        if ($mobile && round($orderTotal, 2) !== round((float) $request->expected_total, 2)) {
+            return response()->json(['message' => 'Total changed. Please review your order again.'], 409);
+        }
 
         $enableCod = \App\Models\Setting::get('enable_shipping_cod', '1') == '1';
         $enableCard = \App\Models\Setting::get('enable_shipping_card', '1') == '1';
@@ -246,6 +279,9 @@ class CheckoutController extends Controller
         }
 
         if (empty($allowedMethods) || !in_array($request->input('payment_method'), $allowedMethods)) {
+            if ($mobile) {
+                return response()->json(['message' => 'This payment method is no longer available.'], 422);
+            }
             return redirect()->back()->withInput()->withErrors([
                 'payment_method' => 'The selected payment method is not available for an order total of LKR ' . number_format($orderTotal, 2) . '. (Max COD limit: LKR ' . number_format($maxCodLimit, 2) . ', Max Card limit: LKR ' . number_format($maxCardLimit, 2) . ')'
             ]);
@@ -371,6 +407,15 @@ class CheckoutController extends Controller
             return $order;
         });
 
+        if ($mobile) {
+            session(['mobile_order' => [
+                'attempt' => $request->attempt,
+                'number' => $order->order_number,
+                'cart' => $cart,
+            ]]);
+            return $this->mobileStatus($order->order_number);
+        }
+
         if ($validated['payment_method'] === 'pay_online') {
             return redirect()->route('payments.cybersource.pay', $order->order_number);
         }
@@ -404,6 +449,24 @@ class CheckoutController extends Controller
         ]);
 
         return redirect()->back()->with('success', 'Your bank payment slip has been uploaded successfully! Our team will verify it shortly.');
+    }
+
+    public function mobileStatus(string $orderNumber)
+    {
+        $pending = session('mobile_order');
+        abort_unless(($pending['number'] ?? null) === $orderNumber, 404);
+        $order = Order::where('order_number', $orderNumber)->firstOrFail();
+        $cod = $order->payment_method === 'cash_on_delivery';
+        if (($cod || $order->payment_status === 'paid') && session('cart') === ($pending['cart'] ?? null)) {
+            session()->forget(['cart', 'mobile_order.cart']);
+        }
+
+        return response()->json([
+            'number' => $orderNumber,
+            'status' => $cod ? 'placed' : $order->payment_status,
+            'payment_path' => !$cod && $order->payment_status === 'pending'
+                ? route('payments.cybersource.pay', $orderNumber, false) : null,
+        ])->header('Cache-Control', 'private, no-store');
     }
 
     /**
