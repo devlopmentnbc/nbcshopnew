@@ -27,6 +27,7 @@ class HomeController extends Controller
         $promotion = $data['featuredPromotion'];
         $products = fn ($items) => $items->map(fn ($item) => [
             'id' => $item->id,
+            'slug' => $item->slug,
             'name' => $item->name,
             'brand' => $item->brand?->name,
             'image' => $item->image ? asset($item->image) : null,

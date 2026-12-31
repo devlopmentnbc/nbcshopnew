@@ -1,4 +1,7 @@
 import 'dart:convert';
+
+import 'services/shop_config.dart';
+
 import 'dart:io';
 import 'dart:math';
 
@@ -15,12 +18,8 @@ class ShopError implements Exception {
 }
 
 class Shop {
-  final base = Uri.parse(
-    const String.fromEnvironment(
-      'SHOP_URL',
-      defaultValue: 'https://testshop.nbccloud.lk',
-    ),
-  );
+  final base = ShopConfig.base;
+  String? Function()? accountToken;
   final _client = HttpClient()..connectionTimeout = const Duration(seconds: 10);
   final _cookies = <String, Cookie>{};
   String? _token;
@@ -46,6 +45,11 @@ class Shop {
     req.followRedirects = false;
     req.cookies.addAll(_cookies.values);
     req.headers.set('Accept', 'application/json');
+    if (path == '/mobile/v1/checkout' &&
+        Uri.parse(ShopConfig.api).origin == base.origin) {
+      final token = accountToken?.call();
+      if (token != null) req.headers.set('Authorization', 'Bearer $token');
+    }
     if (data != null) {
       req.headers.contentType = ContentType.json;
       req.headers.set('X-CSRF-TOKEN', _token ?? '');

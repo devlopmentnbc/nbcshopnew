@@ -49,6 +49,18 @@ class MobileCheckoutTest extends TestCase
         ];
     }
 
+    public function test_signed_in_orders_are_visible_in_tracking(): void
+    {
+        $user = new \App\Models\User();
+        $user->id = 45;
+        \Laravel\Sanctum\Sanctum::actingAs($user);
+        $this->withToken('test-token');
+        $number = $this->postJson('/mobile/v1/checkout', $this->payload + ['user_id' => 99])
+            ->assertOk()->json('number');
+        $this->assertDatabaseHas('orders', ['order_number' => $number, 'user_id' => 45]);
+        $this->getJson('/api/mobile/orders')->assertOk()->assertJsonPath('orders.0.order_number', $number);
+    }
+
     public function test_cod_retry_creates_one_order(): void
     {
         $this->postJson('/mobile/v1/checkout', $this->payload)->assertOk()

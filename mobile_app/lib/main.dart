@@ -1,19 +1,20 @@
 import 'package:flutter/material.dart';
 
+import 'screens/shop_shell.dart';
 import 'shop.dart';
-import 'screens/home/home_screen.dart';
 import 'theme/app_theme.dart';
 
-void main() => runApp(NbcApp(shop: Shop()));
+void main() => runApp(const NBCShopApp());
 
-class NbcApp extends StatelessWidget {
-  const NbcApp({super.key, required this.shop});
-  final Shop shop;
+class NBCShopApp extends StatelessWidget {
+  const NBCShopApp({super.key, this.shop});
+  final Shop? shop;
+
   @override
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false,
     title: 'NBC Shop',
     theme: shopTheme(),
-    home: Storefront(shop: shop),
+    home: ShopShell(shop: shop),
   );
 }

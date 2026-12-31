@@ -12,7 +12,12 @@ const heading = TextStyle(
 );
 
 ThemeData shopTheme() => ThemeData(
-  colorScheme: ColorScheme.fromSeed(seedColor: green, primary: green),
+  colorScheme: ColorScheme.fromSeed(seedColor: green, primary: green).copyWith(
+    secondary: lightGreen,
+    primaryContainer: const Color(0xffedf6e3),
+    surface: cream,
+  ),
+  useMaterial3: true,
   scaffoldBackgroundColor: Colors.white,
   appBarTheme: const AppBarTheme(backgroundColor: Colors.white),
   inputDecorationTheme: const InputDecorationTheme(

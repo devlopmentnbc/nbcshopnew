@@ -1,87 +1,62 @@
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nbcshop_mobile/checkout.dart';
-import 'package:nbcshop_mobile/shop.dart';
+
+import 'fake_shop.dart';
+
 import 'package:nbcshop_mobile/main.dart';
 
-class FakeShop extends Shop {
-  String? opened;
-  Json? submitted;
-  final cart = {
-    'cart': [
-      {'name': 'Face wash', 'quantity': 1, 'formatted_price_lkr': 'LKR 500'},
-    ],
-    'total_items': 1,
-    'formatted_subtotal_lkr': 'LKR 500',
-  };
-
-  @override
-  Future<void> open(String link, {bool payment = false}) async {
-    expect(payment, isTrue);
-    opened = link;
-  }
-
-  @override
-  Future<Json> request(String path, [Json? data]) async {
-    switch (path) {
-      case '/mobile/v1/home':
-        return {
-          'brands': [],
-          'banners': [],
-          'announcement': {
-            'text': 'NBC offers',
-            'button_text': 'Shop Now',
-            'link': '/shop',
-          },
-          'stories': {
-            '1': {'title': 'First story'},
-            '2': {'title': 'Second story'},
-          },
-          'categories': [
-            {'name': 'Bath & Body', 'link': '/shop'},
-          ],
-          'sale': [],
-          'best': [],
-          'new': [
-            {
-              'name': 'Face wash',
-              'id': 5,
-              'pricing': {'price_formatted': 'LKR 500', 'has_sale': false},
-            },
-          ],
-        };
-      case '/cart/items':
-        return cart;
-      case '/checkout/calculate-shipping':
-        return {
-          'total_items': 1,
-          'currency': 'LKR',
-          'formatted_shipping': 'LKR 100',
-          'formatted_total': 'LKR 600',
-          'total': 600,
-          'card_available': true,
-          'cod_available': true,
-        };
-      case '/mobile/v1/checkout':
-        submitted = data;
-        return data!['payment_method'] == 'pay_online'
-            ? {'status': 'pending', 'number': 'A', 'payment_path': '/pay'}
-            : {'status': 'placed', 'number': 'A'};
-      case '/mobile/v1/orders/A':
-        return {'status': 'paid', 'number': 'A'};
-      default:
-        throw StateError(path);
-    }
-  }
-}
-
 void main() {
+  setUp(() => FlutterSecureStorage.setMockInitialValues({}));
+  testWidgets(
+    'Product details send the selected variant and quantity to the home cart',
+    (tester) async {
+      final shop = FakeShop();
+      await http.runWithClient(
+        () async {
+          await tester.pumpWidget(NBCShopApp(shop: shop));
+          await tester.pumpAndSettle();
+          final image = find.byIcon(Icons.local_florist_outlined).first;
+          await tester.drag(find.byType(ListView).first, const Offset(0, -370));
+          await tester.pumpAndSettle();
+          await tester.tap(image);
+          await tester.pumpAndSettle();
+          final plus = find.byTooltip('Increase quantity');
+          await tester.ensureVisible(plus);
+          await tester.pumpAndSettle();
+          await tester.tap(plus);
+          await tester.pump();
+          final add = find.text('Add To Cart');
+          await tester.ensureVisible(add);
+          await tester.pumpAndSettle();
+          await tester.tap(add);
+          await tester.pumpAndSettle();
+          expect(shop.added, {
+            'product_id': 5,
+            'attribute_value_id': 33,
+            'quantity': 2,
+          });
+        },
+        () => MockClient((request) async {
+          expect(request.url.path, '/api/mobile/products/face-wash');
+          return http.Response(
+            '{"product":{"name":"Face wash","variants":[{"id":33,"label":"100 ml","stock":5,"price_lkr":500}]}}',
+            200,
+          );
+        }),
+      );
+    },
+  );
+
   testWidgets('Phone layout, wishlist and home navigation', (tester) async {
     tester.view.physicalSize = const Size(360, 740);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(NbcApp(shop: FakeShop()));
+    await tester.pumpWidget(NBCShopApp(shop: FakeShop()));
     await tester.pumpAndSettle();
     expect(find.textContaining('NBC offers'), findsOneWidget);
     await tester.tap(find.byTooltip('Save to wishlist'));
@@ -98,7 +73,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
   testWidgets('Featured products are searchable', (tester) async {
-    await tester.pumpWidget(NbcApp(shop: FakeShop()));
+    await tester.pumpWidget(NBCShopApp(shop: FakeShop()));
     await tester.pumpAndSettle();
     expect(find.text('Face wash'), findsOneWidget);
     await tester.tap(find.byTooltip('Search'));

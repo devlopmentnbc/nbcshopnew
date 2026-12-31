@@ -74,7 +74,7 @@ class AppHeader extends StatelessWidget {
                   alignment: Alignment.center,
                   children: [
                     Image.asset(
-                      'assets/logo.webp',
+                      'assets/branding/nbc-logo.webp',
                       height: 42,
                       semanticLabel: 'NBC Shop',
                       color: const Color(0xffa8d65b),
@@ -137,8 +137,8 @@ class ShopNavigation extends StatelessWidget {
     onDestinationSelected: select,
     destinations: [
       const NavigationDestination(
-        icon: Icon(Icons.shopping_bag_outlined),
-        label: 'Shop',
+        icon: Icon(Icons.home_outlined),
+        label: 'Home',
       ),
       NavigationDestination(
         icon: Badge.count(
@@ -149,12 +149,12 @@ class ShopNavigation extends StatelessWidget {
         label: 'Wishlist',
       ),
       const NavigationDestination(
-        icon: Icon(Icons.home_outlined, color: green),
-        label: 'Home',
+        icon: Icon(Icons.person_outline),
+        label: 'Account',
       ),
       const NavigationDestination(
-        icon: Icon(Icons.person_outline),
-        label: 'Profile',
+        icon: Icon(Icons.local_shipping_outlined),
+        label: 'Tracking',
       ),
     ],
   );

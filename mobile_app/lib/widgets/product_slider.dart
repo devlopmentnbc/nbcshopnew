@@ -8,15 +8,17 @@ class ProductSlider extends StatelessWidget {
   const ProductSlider({
     super.key,
     required this.title,
-    required this.items,
     required this.open,
+    required this.items,
+    required this.details,
     required this.add,
     required this.saved,
     required this.toggle,
   });
   final String title;
-  final List<Json> items;
   final ValueChanged<String> open;
+  final List<Json> items;
+  final ValueChanged<Json> details;
   final ValueChanged<Json>? add;
   final ValueChanged<Json> toggle;
   final Set<int> saved;
@@ -57,7 +59,7 @@ class ProductSlider extends StatelessWidget {
                       ProductCard(
                         product: p,
                         height: imageHeight,
-                        open: open,
+                        details: details,
                         add: add,
                         saved: saved.contains(p['id']),
                         toggle: toggle,
@@ -78,14 +80,14 @@ class ProductCard extends StatelessWidget {
     super.key,
     required this.product,
     required this.height,
-    required this.open,
+    required this.details,
     required this.add,
     required this.saved,
     required this.toggle,
   });
   final Json product;
   final double height;
-  final ValueChanged<String> open;
+  final ValueChanged<Json> details;
   final ValueChanged<Json>? add;
   final bool saved;
   final ValueChanged<Json> toggle;
@@ -104,7 +106,7 @@ class ProductCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           InkWell(
-            onTap: p['link'] == null ? null : () => open(p['link']),
+            onTap: () => details(p),
             child: Stack(
               children: [
                 Container(

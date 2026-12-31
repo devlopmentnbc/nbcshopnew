@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../shop.dart';
 import '../../checkout.dart';
+import '../product_details_screen.dart';
+import '../customer_care_screen.dart';
+import '../../widgets/nbc_logo.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_header.dart';
 import '../../widgets/home_sections.dart';
@@ -9,13 +12,20 @@ import '../../widgets/product_slider.dart';
 import '../../widgets/app_footer.dart';
 
 class Storefront extends StatefulWidget {
-  const Storefront({super.key, required this.shop});
+  const Storefront({
+    super.key,
+    required this.shop,
+    required this.onHome,
+    required this.onSaved,
+  });
+  final VoidCallback onHome;
+  final ValueChanged<int> onSaved;
   final Shop shop;
   @override
-  State<Storefront> createState() => _StorefrontState();
+  State<Storefront> createState() => StorefrontState();
 }
 
-class _StorefrontState extends State<Storefront> {
+class StorefrontState extends State<Storefront> {
   Shop get shop => widget.shop;
   Json? home;
   Json cart = {};
@@ -91,17 +101,36 @@ class _StorefrontState extends State<Storefront> {
       ),
     );
     if (selection == null) return;
+    await addVariant(item['id'], selection['id'], 1);
+  });
+
+  Future<void> addVariant(int productId, int variantId, int quantity) async {
     final result = await shop.request('/cart/add', {
-      'product_id': item['id'],
-      'quantity': 1,
-      'attribute_value_id': selection['id'],
+      'product_id': productId,
+      'quantity': quantity,
+      'attribute_value_id': variantId,
     });
     cart = result['cart_data'];
     if (mounted) {
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text('Added to your bag')));
     }
-  });
+  }
+
+  Future<void> details(Json product) async {
+    final String? slug = product['slug'];
+    if (slug == null || slug.isEmpty) {
+      if (product['link'] != null) open(product['link']);
+      return;
+    }
+    final selection = await Navigator.push<(int, int)>(
+      context,
+      MaterialPageRoute(builder: (_) => ProductDetailsScreen(slug: slug)),
+    );
+    if (mounted && selection != null) {
+      await run(() => addVariant(product['id'], selection.$1, selection.$2));
+    }
+  }
 
   Future<void> checkout() async {
     await Navigator.push(
@@ -126,6 +155,7 @@ class _StorefrontState extends State<Storefront> {
 
   void open(String link) => run(() => shop.open(link));
   void showSection({bool search = false, bool favorites = false}) {
+    if (!favorites) widget.onHome();
     if (scroll.hasClients) scroll.jumpTo(0);
     setState(() {
       searching = search;
@@ -137,11 +167,13 @@ class _StorefrontState extends State<Storefront> {
   void toggle(Json item) => setState(() {
     final int id = item['id'];
     if (saved.remove(id) == null) saved[id] = item;
+    widget.onSaved(saved.length);
   });
 
   Widget rail(String name, List items) => ProductSlider(
     title: name,
     items: items.cast<Json>(),
+    details: details,
     open: open,
     add: busy ? null : add,
     saved: saved.keys.toSet(),
@@ -238,7 +270,7 @@ class _StorefrontState extends State<Storefront> {
             children: [
               Padding(
                 padding: const EdgeInsets.all(22),
-                child: Image.asset('assets/logo.webp', height: 58),
+                child: const NbcLogo(),
               ),
               ListTile(
                 leading: const Icon(Icons.home_outlined),
@@ -271,29 +303,19 @@ class _StorefrontState extends State<Storefront> {
                 title: const Text('Customer care'),
                 onTap: () {
                   Navigator.pop(context);
-                  open('https://testshop.nbccloud.lk/contact');
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const CustomerCareScreen(),
+                    ),
+                  );
                 },
               ),
             ],
           ),
         ),
       ),
-      bottomNavigationBar: ShopNavigation(
-        saved: saved.length,
-        selected: wishlist ? 1 : 2,
-        select: (index) {
-          switch (index) {
-            case 0:
-              open('/shop');
-            case 1:
-              showSection(favorites: true);
-            case 2:
-              showSection();
-            case 3:
-              open('/profile');
-          }
-        },
-      ),
+
       body: Column(
         children: [
           AppHeader(

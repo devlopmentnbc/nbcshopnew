@@ -207,6 +207,13 @@ class CheckoutController extends Controller
     public function store(Request $request, ShippingService $shippingService)
     {
         $mobile = $request->routeIs('mobile.checkout');
+        $customerId = Auth::id();
+        if ($mobile && $request->bearerToken()) {
+            $customerId = $request->user('sanctum')?->getAuthIdentifier();
+            if (!$customerId) {
+                return response()->json(['message' => 'Please sign in again before placing your order.'], 401);
+            }
+        }
         if ($mobile) {
             $request->validate([
                 'attempt' => 'required|uuid',
@@ -351,10 +358,10 @@ class CheckoutController extends Controller
         $validated['gift_note'] = $isGift ? (trim((string) ($validated['gift_note'] ?? '')) ?: null) : null;
         $validated['gift_hide_bill'] = $isGift && $request->boolean('gift_hide_bill');
 
-        $order = DB::transaction(function () use ($validated, $sameAsBilling, $cart, $subtotal, $shippingFee, $slipPath) {
+        $order = DB::transaction(function () use ($validated, $sameAsBilling, $cart, $subtotal, $shippingFee, $slipPath, $customerId) {
             $order = Order::create([
                 'order_number' => $this->generateOrderNumber(),
-                'user_id' => Auth::id(),
+                'user_id' => $customerId,
                 'order_type' => 'online', // Customer placing order on frontend
                 'name' => $validated['name'],
                 'phone' => $validated['phone'],
